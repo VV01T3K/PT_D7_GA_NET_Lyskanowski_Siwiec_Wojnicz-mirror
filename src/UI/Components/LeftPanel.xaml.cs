@@ -1,4 +1,6 @@
-﻿using System.Windows.Controls;
+﻿using System.Windows;
+using System.Windows.Controls;
+using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.ViewModel;
 
 namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI
 {
@@ -10,6 +12,14 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI
         public LeftPanel()
         {
             InitializeComponent();
+        }
+
+        private void PersonTreeView_SelectedItemChanged(
+            object sender,
+            RoutedPropertyChangedEventArgs<object> e
+        )
+        {
+            ((MainViewModel)DataContext).SelectedPerson = e.NewValue as Person;
         }
     }
 }

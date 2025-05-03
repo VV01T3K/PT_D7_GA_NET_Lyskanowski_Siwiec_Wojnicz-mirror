@@ -8,9 +8,27 @@
     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d">
-    <TextBlock
-        x:Name="TitleTextBlock"
-        FontSize="16"
-        FontWeight="Bold"
-        Text="Object Details" />
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <TextBlock
+            Grid.Row="0"
+            Margin="0,5"
+            FontWeight="Bold"
+            Text="Person Details" />
+        <ScrollViewer Grid.Row="1">
+            <StackPanel x:Name="PersonDetailsPanel">
+                <TextBlock x:Name="PersonDetailsText" TextWrapping="Wrap">
+                    <TextBlock.Text>
+                        <Binding
+                            Path="SelectedPerson"
+                            TargetNullValue="No person selected"
+                            UpdateSourceTrigger="PropertyChanged" />
+                    </TextBlock.Text>
+                </TextBlock>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
 </UserControl>

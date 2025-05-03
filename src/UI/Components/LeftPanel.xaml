@@ -18,25 +18,19 @@
             Grid.Row="0"
             Margin="5"
             FontWeight="Bold"
-            Text="Object Tree" />
+            Text="People Tree" />
 
-        <!-- <TreeView
-            x:Name="ObjectTreeView"
+        <TreeView
+            x:Name="PersonTreeView"
             Grid.Row="1"
-            SelectedItemChanged="ObjectTreeView_SelectedItemChanged">
+            ItemsSource="{Binding rootPeople}"
+            SelectedItemChanged="PersonTreeView_SelectedItemChanged">
             <TreeView.ItemTemplate>
-                <HierarchicalDataTemplate ItemsSource="{Binding Children}">
-                    <TextBlock Text="{Binding Name}">
-                        <TextBlock.ContextMenu>
-                            <ContextMenu>
-                                <MenuItem Click="CreateMenuItem_Click" Header="Create" />
-                                <MenuItem Click="DeleteMenuItem_Click" Header="Delete" />
-                            </ContextMenu>
-                        </TextBlock.ContextMenu>
-                    </TextBlock>
+                <HierarchicalDataTemplate ItemsSource="{Binding Subordinates}">
+                    <TextBlock Text="{Binding FullName}" />
                 </HierarchicalDataTemplate>
             </TreeView.ItemTemplate>
-        </TreeView>-->
+        </TreeView>
 
     </Grid>
 </UserControl>
