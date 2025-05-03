@@ -19,7 +19,7 @@
         <ColumnDefinition Width="1*" />
       </Grid.ColumnDefinitions>
 
-      <local:LeftPanel Grid.Column="0" />
+      <local:LeftPanel Grid.Column="0" Margin="5" />
 
       <GridSplitter
         Grid.Column="1"
@@ -27,7 +27,7 @@
         HorizontalAlignment="Center"
         VerticalAlignment="Stretch" />
 
-      <local:RightPanel Grid.Column="2" />
+      <local:RightPanel Grid.Column="2" Margin="5" />
 
     </Grid>
   </DockPanel>

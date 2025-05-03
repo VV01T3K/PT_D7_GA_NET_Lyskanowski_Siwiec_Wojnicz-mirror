@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 
 namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz
 {
