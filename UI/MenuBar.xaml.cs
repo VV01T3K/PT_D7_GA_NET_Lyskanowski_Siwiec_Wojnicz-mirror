@@ -18,10 +18,7 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI
             // Generate recursive objects
         }
 
-        private void Version_Click(object sender, RoutedEventArgs e)
-        {
-            VersionWindow.OpenModal();
-        }
+        private void Version_Click(object sender, RoutedEventArgs e) => VersionWindow.OpenModal();
 
         private void Exit_Click(object sender, RoutedEventArgs e)
         {

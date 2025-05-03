@@ -10,5 +10,6 @@
     Width="800"
     Height="450"
     mc:Ignorable="d">
+    <!--  Później chyba łatwiej podmienić  -->
     <ui:MainLayout x:Name="MainLayout" />
 </Window>

@@ -16,11 +16,11 @@ using System.Windows.Shapes;
 namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI
 {
     /// <summary>
-    /// Interaction logic for LeftPane.xaml
+    /// Interaction logic for RightPanel.xaml
     /// </summary>
-    public partial class LeftPane : Page
+    public partial class RightPanel : UserControl
     {
-        public LeftPane()
+        public RightPanel()
         {
             InitializeComponent();
         }

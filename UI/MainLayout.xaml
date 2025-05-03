@@ -12,10 +12,23 @@
 
   <DockPanel>
     <local:MenuBar DockPanel.Dock="Top" />
-    <TextBlock
-      x:Name="TitleTextBlock"
-      FontSize="16"
-      FontWeight="Bold"
-      Text="Object Explorer" />
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="1*" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="1*" />
+      </Grid.ColumnDefinitions>
+
+      <local:LeftPanel Grid.Column="0" />
+
+      <GridSplitter
+        Grid.Column="1"
+        Width="5"
+        HorizontalAlignment="Center"
+        VerticalAlignment="Stretch" />
+
+      <local:RightPanel Grid.Column="2" />
+
+    </Grid>
   </DockPanel>
 </Page>

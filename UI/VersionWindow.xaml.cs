@@ -32,9 +32,6 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz
             BuildDateText.Text = $"Build date: April 27, 2025";
         }
 
-        private void OkButton_Click(object sender, RoutedEventArgs e)
-        {
-            this.Close();
-        }
+        private void OkButton_Click(object sender, RoutedEventArgs e) => this.Close();
     }
 }
