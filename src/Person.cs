@@ -59,11 +59,11 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz
                 .AppendLine($"SubordinatesCount: {Subordinates.Count}")
                 .AppendLine(Subordinates.Count > 0 ? "Subordinates:" : "")
                 .AppendLine(
-                    $"{string.Join("  ------\n", Subordinates.Select(s => s.ToStringFlat()))}"
+                    $"{string.Join("  ------\n", Subordinates.Select(s => s.ToStringIndented()))}"
                 )
                 .ToString();
 
-        private string ToStringFlat(int depth = 1, string indent = "  ") =>
+        private string ToStringIndented(int depth = 1, string indent = "  ") =>
             new StringBuilder()
                 .AppendLine($"{indent}First Name: {FirstName}")
                 .AppendLine($"{indent}Last Name: {LastName}")
@@ -74,7 +74,7 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz
                 .AppendLine($"{indent}SubordinatesCount: {Subordinates.Count}")
                 .Append(Subordinates.Count > 0 ? $"{indent}Subordinates:\n" : "")
                 .Append(
-                    $"{string.Join("", Subordinates.Select(s => s.ToStringFlat(++depth, new string(' ', depth * 2))))}"
+                    $"{string.Join("", Subordinates.Select(s => s.ToStringIndented(++depth, new string(' ', depth * 2))))}"
                 )
                 .ToString();
 
