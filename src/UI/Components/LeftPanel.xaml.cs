@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Windows;
 using System.Windows.Controls;
+using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.src.UI;
 using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.ViewModel;
 
 namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI
@@ -25,7 +26,19 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI
         ) => ViewModel.SelectedPerson = e.NewValue as Person;
 
         private void CreateMenuPerson_Click(object sender, RoutedEventArgs e) =>
-            ViewModel.CreatePerson();
+            new CreatePersonDialog()
+                .SetViewModel(ViewModel)
+                .SetOwner(Window.GetWindow(this))
+                .ShowDialogWindow();
+
+        private void CreateRootPerson_Click(object sender, RoutedEventArgs e)
+        {
+            ViewModel.SelectedPerson = null;
+            new CreatePersonDialog()
+                .SetViewModel(ViewModel)
+                .SetOwner(Window.GetWindow(this))
+                .ShowDialogWindow();
+        }
 
         private void DeleteMenuPerson_Click(object sender, RoutedEventArgs e) =>
             ViewModel.DeletePerson();

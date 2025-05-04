@@ -20,7 +20,6 @@
             Text="Person Details" />
         <ScrollViewer Grid.Row="1">
             <StackPanel x:Name="PersonDetailsPanel">
-                <!--  TODO wyświetlanie wszystkich Subordinates  -->
                 <TextBlock x:Name="PersonDetailsText" TextWrapping="Wrap">
                     <TextBlock.Text>
                         <Binding

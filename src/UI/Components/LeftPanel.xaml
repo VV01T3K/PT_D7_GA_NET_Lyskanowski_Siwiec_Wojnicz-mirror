@@ -25,6 +25,11 @@
             Grid.Row="1"
             ItemsSource="{Binding RootPeople}"
             SelectedItemChanged="PersonTreeView_SelectedPersonChanged">
+            <TreeView.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Click="CreateRootPerson_Click" Header="Create Root Person" />
+                </ContextMenu>
+            </TreeView.ContextMenu>
             <TreeView.ItemTemplate>
                 <HierarchicalDataTemplate ItemsSource="{Binding Subordinates}">
                     <TextBlock Tag="{Binding}" Text="{Binding FullName}">

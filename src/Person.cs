@@ -5,7 +5,7 @@ using Bogus;
 
 namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz
 {
-    class Person : INotifyPropertyChanged
+    class Person
     {
         public enum Gender
         {
@@ -48,7 +48,6 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz
             JobTitle = string.Empty;
         }
 
-        // nie wiem czy ma wyświetlać subordynatów -> subordynatów, czy tylko tych bezpośrednich
         public override string ToString() =>
             new StringBuilder()
                 .AppendLine($"First Name: {FirstName}")
@@ -58,32 +57,26 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz
                 .AppendLine($"Phone Number: {PhoneNumber}")
                 .AppendLine($"Job Title: {JobTitle}")
                 .AppendLine($"SubordinatesCount: {Subordinates.Count}")
-                .AppendLine($"{(Subordinates.Count > 0 ? "Subordinates:" : "")}")
-                .AppendLine($"{string.Join("\n", Subordinates.Select(s => s.ToStringFlat()))}")
+                .AppendLine(Subordinates.Count > 0 ? "Subordinates:" : "")
+                .AppendLine(
+                    $"{string.Join("  ------\n", Subordinates.Select(s => s.ToStringFlat()))}"
+                )
                 .ToString();
 
-        // dziwna nazwa, ale nie wiem jak inaczej to nazwać
-        private string ToStringFlat() =>
+        private string ToStringFlat(int depth = 1, string indent = "  ") =>
             new StringBuilder()
-                .AppendLine($"\tFirst Name: {FirstName}")
-                .AppendLine($"\tLast Name: {LastName}")
-                .AppendLine($"\tAge: {Age}")
-                .AppendLine($"\tGender: {PersonGender}")
-                .AppendLine($"\tPhone Number: {PhoneNumber}")
-                .AppendLine($"\tJob Title: {JobTitle}")
-                .AppendLine($"\tSubordinatesCount: {Subordinates.Count}")
+                .AppendLine($"{indent}First Name: {FirstName}")
+                .AppendLine($"{indent}Last Name: {LastName}")
+                .AppendLine($"{indent}Age: {Age}")
+                .AppendLine($"{indent}Gender: {PersonGender}")
+                .AppendLine($"{indent}Phone Number: {PhoneNumber}")
+                .AppendLine($"{indent}Job Title: {JobTitle}")
+                .AppendLine($"{indent}SubordinatesCount: {Subordinates.Count}")
+                .Append(Subordinates.Count > 0 ? $"{indent}Subordinates:\n" : "")
+                .Append(
+                    $"{string.Join("", Subordinates.Select(s => s.ToStringFlat(++depth, new string(' ', depth * 2))))}"
+                )
                 .ToString();
-
-        // only for debugging purposes (in console)
-        public string ToRecursiveString(int level = 0)
-        {
-            var sb = new StringBuilder();
-            var prefix = level == 0 ? "" : new string(' ', level * 4) + "└─";
-            sb.AppendLine(prefix + $"{FirstName} {LastName} ({JobTitle})");
-            foreach (var sub in Subordinates)
-                sb.Append(sub.ToRecursiveString(level + 1));
-            return sb.ToString();
-        }
 
         // takie troche na odwal się to generowanie, bo i tak niezbyt potrzebne
         public static Person Generate(bool single = true)
@@ -126,13 +119,6 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz
                         }
                     }
                 );
-        }
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-        protected void OnPropertyChanged(string propertyName)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }
