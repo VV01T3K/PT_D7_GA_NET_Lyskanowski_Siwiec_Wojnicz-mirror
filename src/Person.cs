@@ -48,6 +48,7 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz
             JobTitle = string.Empty;
         }
 
+        // nie wiem czy ma wyświetlać subordynatów -> subordynatów, czy tylko tych bezpośrednich
         public override string ToString() =>
             new StringBuilder()
                 .AppendLine($"First Name: {FirstName}")
@@ -56,9 +57,24 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz
                 .AppendLine($"Gender: {PersonGender}")
                 .AppendLine($"Phone Number: {PhoneNumber}")
                 .AppendLine($"Job Title: {JobTitle}")
-                .AppendLine($"Subordinates: {Subordinates.Count}")
+                .AppendLine($"SubordinatesCount: {Subordinates.Count}")
+                .AppendLine($"{(Subordinates.Count > 0 ? "Subordinates:" : "")}")
+                .AppendLine($"{string.Join("\n", Subordinates.Select(s => s.ToStringFlat()))}")
                 .ToString();
 
+        // dziwna nazwa, ale nie wiem jak inaczej to nazwać
+        private string ToStringFlat() =>
+            new StringBuilder()
+                .AppendLine($"\tFirst Name: {FirstName}")
+                .AppendLine($"\tLast Name: {LastName}")
+                .AppendLine($"\tAge: {Age}")
+                .AppendLine($"\tGender: {PersonGender}")
+                .AppendLine($"\tPhone Number: {PhoneNumber}")
+                .AppendLine($"\tJob Title: {JobTitle}")
+                .AppendLine($"\tSubordinatesCount: {Subordinates.Count}")
+                .ToString();
+
+        // only for debugging purposes (in console)
         public string ToRecursiveString(int level = 0)
         {
             var sb = new StringBuilder();
@@ -69,13 +85,23 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz
             return sb.ToString();
         }
 
-        public static readonly Faker<Person> PersonFaker = CreatePersonFaker();
-
-        private static Faker<Person> CreatePersonFaker(int depth = 0)
+        // takie troche na odwal się to generowanie, bo i tak niezbyt potrzebne
+        public static Person Generate(bool single = true)
         {
-            const int maxSubordinates = 5;
-            const int maxDepth = 3;
-            return new Faker<Person>()
+            if (!single)
+                return CreatePersonFaker(3, 5).Generate();
+            var person = CreatePersonFaker(0, 0).Generate();
+            person.Subordinates.Clear();
+            return person;
+        }
+
+        private static Faker<Person> CreatePersonFaker(
+            int maxDepth = 5,
+            int maxSubordinates = 5,
+            int depth = 0
+        )
+        {
+            return new Faker<Person>("pl")
                 .RuleFor(p => p.FirstName, f => f.Name.FirstName())
                 .RuleFor(
                     p => p.PersonGender,
@@ -83,16 +109,19 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz
                 )
                 .RuleFor(p => p.LastName, f => f.Name.LastName())
                 .RuleFor(p => p.Age, f => f.Random.Int(18, 80))
-                .RuleFor(p => p.PhoneNumber, f => f.Phone.PhoneNumber())
+                .RuleFor(p => p.PhoneNumber, f => f.Phone.PhoneNumber("### ### ###"))
                 .RuleFor(p => p.JobTitle, f => f.Name.JobTitle())
                 .FinishWith(
                     (f, p) =>
                     {
-                        if (depth < maxDepth)
+                        if (depth < maxDepth - 1)
                         {
-                            int min = depth == 0 ? maxDepth : 0;
-                            var subordinateFaker = CreatePersonFaker(depth + 1);
-                            for (int i = 0; i < f.Random.Int(min, maxSubordinates); i++)
+                            var subordinateFaker = CreatePersonFaker(
+                                maxDepth,
+                                maxSubordinates,
+                                depth + 1
+                            );
+                            for (int i = 0; i < f.Random.Int(1, maxSubordinates); i++)
                                 p.Subordinates.Add(subordinateFaker.Generate());
                         }
                     }

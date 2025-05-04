@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System;
+using System.Windows;
 using System.Windows.Controls;
 using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.ViewModel;
 
@@ -9,17 +10,27 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI
     /// </summary>
     public partial class LeftPanel : UserControl
     {
+        private MainViewModel ViewModel =>
+            DataContext as MainViewModel
+            ?? throw new InvalidOperationException("DataContext is not set.");
+
         public LeftPanel()
         {
             InitializeComponent();
         }
 
-        private void PersonTreeView_SelectedItemChanged(
+        private void PersonTreeView_SelectedPersonChanged(
             object sender,
             RoutedPropertyChangedEventArgs<object> e
-        )
-        {
-            ((MainViewModel)DataContext).SelectedPerson = e.NewValue as Person;
-        }
+        ) => ViewModel.SelectedPerson = e.NewValue as Person;
+
+        private void CreateMenuPerson_Click(object sender, RoutedEventArgs e) =>
+            ViewModel.CreatePerson();
+
+        private void DeleteMenuPerson_Click(object sender, RoutedEventArgs e) =>
+            ViewModel.DeletePerson();
+
+        private void TextBlock_ContextMenuOpening(object sender, ContextMenuEventArgs e) =>
+            ViewModel.SelectedPerson = (sender as TextBlock)?.Tag as Person;
     }
 }

@@ -23,11 +23,23 @@
         <TreeView
             x:Name="PersonTreeView"
             Grid.Row="1"
-            ItemsSource="{Binding rootPeople}"
-            SelectedItemChanged="PersonTreeView_SelectedItemChanged">
+            ItemsSource="{Binding RootPeople}"
+            SelectedItemChanged="PersonTreeView_SelectedPersonChanged">
             <TreeView.ItemTemplate>
                 <HierarchicalDataTemplate ItemsSource="{Binding Subordinates}">
-                    <TextBlock Text="{Binding FullName}" />
+                    <TextBlock Tag="{Binding}" Text="{Binding FullName}">
+                        <TextBlock.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Click="CreateMenuPerson_Click" Header="Create" />
+                                <MenuItem Click="DeleteMenuPerson_Click" Header="Delete" />
+                            </ContextMenu>
+                        </TextBlock.ContextMenu>
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <EventSetter Event="ContextMenuOpening" Handler="TextBlock_ContextMenuOpening" />
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
                 </HierarchicalDataTemplate>
             </TreeView.ItemTemplate>
         </TreeView>

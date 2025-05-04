@@ -1,19 +1,17 @@
 ﻿using System.Collections.ObjectModel;
+using System.Windows;
 
 namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.ViewModel
 {
     internal class MainViewModel : ViewModelBase
     {
-        public ObservableCollection<Person> rootPeople { get; set; } = new();
+        public ObservableCollection<Person> RootPeople { get; set; } = new();
 
         public MainViewModel()
         {
-            rootPeople.Add(Person.PersonFaker.Generate());
-            rootPeople.Add(Person.PersonFaker.Generate());
-            rootPeople.Add(Person.PersonFaker.Generate());
-
-            foreach (var person in rootPeople)
-                Console.Write(person.ToRecursiveString());
+            RootPeople.Add(Person.Generate(false));
+            RootPeople.Add(Person.Generate(false));
+            RootPeople.Add(Person.Generate(false));
         }
 
         private Person? _selectedPerson;
@@ -25,6 +23,43 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.ViewModel
                 _selectedPerson = value;
                 OnPropertyChanged();
             }
+        }
+
+        public void CreatePerson()
+        {
+            if (SelectedPerson == null)
+                return;
+            Person newPerson = Person.Generate();
+            SelectedPerson.Subordinates.Add(newPerson);
+            SelectedPerson = newPerson;
+        }
+
+        public void DeletePerson()
+        {
+            if (SelectedPerson == null)
+                return;
+
+            Person target = SelectedPerson;
+            SelectedPerson = null;
+
+            if (RootPeople.Remove(target))
+                return;
+
+            _ = RootPeople.Any(rootPerson => FindAndRemoveSubordinate(rootPerson, target));
+        }
+
+        private bool FindAndRemoveSubordinate(Person parent, Person target)
+        {
+            if (parent == target)
+                return true;
+            if (parent.Subordinates.Remove(target))
+            {
+                SelectedPerson = parent;
+                return true;
+            }
+            return parent.Subordinates.Any(subordinate =>
+                FindAndRemoveSubordinate(subordinate, target)
+            );
         }
     }
 }

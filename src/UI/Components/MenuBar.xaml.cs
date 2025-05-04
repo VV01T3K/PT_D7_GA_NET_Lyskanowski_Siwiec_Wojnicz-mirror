@@ -1,5 +1,6 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
+using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.ViewModel;
 
 namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI
 {
@@ -15,7 +16,10 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI
 
         private void GenerateData_Click(object sender, RoutedEventArgs e)
         {
-            // Generate recursive objects
+            var viewModel = DataContext as MainViewModel;
+            viewModel?.RootPeople.Clear();
+            for (int i = 0; i < Random.Shared.Next(3, 10); i++)
+                viewModel?.RootPeople.Add(Person.Generate(false));
         }
 
         private void Version_Click(object sender, RoutedEventArgs e) => VersionWindow.OpenModal();
