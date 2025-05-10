@@ -69,26 +69,20 @@ public partial class CreatePersonDialog : Window
             PhoneNumberTextBox.Text = randomPerson.PhoneNumber;
             JobTitleTextBox.Text = randomPerson.JobTitle;
             GenderComboBox.SelectedItem = randomPerson.PersonGender;
-
-            // Set language proficiency controls
             LanguageComboBox.SelectedItem = randomPerson.LanguageProficiency.LanguageName;
             ProficiencySlider.Value = randomPerson.LanguageProficiency.ProficiencyLevel;
 
-            // Disable controls
             GenderComboBox.IsEnabled = false;
             LanguageComboBox.IsEnabled = false;
             ProficiencySlider.IsEnabled = false;
-
             foreach (var field in textFields)
                 field.IsEnabled = false;
         }
         else
         {
-            // Enable controls
             GenderComboBox.IsEnabled = true;
             LanguageComboBox.IsEnabled = true;
             ProficiencySlider.IsEnabled = true;
-
             foreach (var field in textFields)
                 field.IsEnabled = true;
         }

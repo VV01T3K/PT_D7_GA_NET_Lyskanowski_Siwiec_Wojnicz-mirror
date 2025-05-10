@@ -12,6 +12,8 @@ class Person
         Female,
     }
 
+    public Guid ID { get; private set; }
+
     public string FirstName { get; private set; }
     public string LastName { get; private set; }
     public string FullName => $"{FirstName} {LastName}";
@@ -33,6 +35,7 @@ class Person
         LanguageProficiency languageProficiency
     )
     {
+        ID = Guid.NewGuid();
         FirstName = firstName;
         LastName = lastName;
         Age = age;
@@ -44,6 +47,7 @@ class Person
 
     public Person()
     {
+        ID = Guid.NewGuid();
         FirstName = string.Empty;
         LastName = string.Empty;
         PhoneNumber = string.Empty;
@@ -53,6 +57,7 @@ class Person
 
     public override string ToString() =>
         new StringBuilder()
+            .AppendLine($"ID: {ID}") // Added ID to string representation
             .AppendLine($"First Name: {FirstName}")
             .AppendLine($"Last Name: {LastName}")
             .AppendLine($"Age: {Age}")
@@ -69,6 +74,7 @@ class Person
 
     private string ToStringIndented(int depth = 1, string indent = "  ") =>
         new StringBuilder()
+            .AppendLine($"{indent}ID: {ID}") // Added ID to indented string representation
             .AppendLine($"{indent}First Name: {FirstName}")
             .AppendLine($"{indent}Last Name: {LastName}")
             .AppendLine($"{indent}Age: {Age}")

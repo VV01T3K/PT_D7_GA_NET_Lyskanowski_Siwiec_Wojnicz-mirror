@@ -19,7 +19,7 @@ public partial class MenuBar : UserControl
     {
         var viewModel = DataContext as MainViewModel;
         viewModel?.RootPeople.Clear();
-        for (int i = 0; i < Random.Shared.Next(3, 10); i++)
+        for (int i = 0; i < 25; i++)
             viewModel?.RootPeople.Add(Person.Generate(false));
     }
 
