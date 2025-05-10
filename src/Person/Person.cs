@@ -1,9 +1,8 @@
 ﻿using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.Text;
 using Bogus;
 
-namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz
+namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.PersonNamespace
 {
     class Person
     {
@@ -20,6 +19,7 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz
         public Gender PersonGender { get; private set; }
         public string PhoneNumber { get; private set; }
         public string JobTitle { get; private set; }
+        public LanguageProficiency LanguageProficiency { get; private set; }
 
         public ObservableCollection<Person> Subordinates { get; } = new();
 
@@ -29,7 +29,8 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz
             int age,
             Gender personGender,
             string phoneNumber,
-            string jobTitle
+            string jobTitle,
+            LanguageProficiency languageProficiency
         )
         {
             FirstName = firstName;
@@ -38,6 +39,7 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz
             PersonGender = personGender;
             PhoneNumber = phoneNumber;
             JobTitle = jobTitle;
+            LanguageProficiency = languageProficiency;
         }
 
         public Person()
@@ -46,6 +48,7 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz
             LastName = string.Empty;
             PhoneNumber = string.Empty;
             JobTitle = string.Empty;
+            LanguageProficiency = null!;
         }
 
         public override string ToString() =>
@@ -56,6 +59,7 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz
                 .AppendLine($"Gender: {PersonGender}")
                 .AppendLine($"Phone Number: {PhoneNumber}")
                 .AppendLine($"Job Title: {JobTitle}")
+                .AppendLine($"Language Proficiency: {LanguageProficiency}")
                 .AppendLine($"SubordinatesCount: {Subordinates.Count}")
                 .AppendLine(Subordinates.Count > 0 ? "Subordinates:" : "")
                 .AppendLine(
@@ -71,6 +75,7 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz
                 .AppendLine($"{indent}Gender: {PersonGender}")
                 .AppendLine($"{indent}Phone Number: {PhoneNumber}")
                 .AppendLine($"{indent}Job Title: {JobTitle}")
+                .AppendLine($"{indent}Language Proficiency: {LanguageProficiency}")
                 .AppendLine($"{indent}SubordinatesCount: {Subordinates.Count}")
                 .Append(Subordinates.Count > 0 ? $"{indent}Subordinates:\n" : "")
                 .Append(
@@ -104,6 +109,13 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz
                 .RuleFor(p => p.Age, f => f.Random.Int(18, 80))
                 .RuleFor(p => p.PhoneNumber, f => f.Phone.PhoneNumber("### ### ###"))
                 .RuleFor(p => p.JobTitle, f => f.Name.JobTitle())
+                .RuleFor(
+                    p => p.LanguageProficiency,
+                    f => new LanguageProficiency(
+                        (LanguageProficiency.Language)f.Random.Int(0, 9),
+                        f.Random.Int(1, 10)
+                    )
+                )
                 .FinishWith(
                     (f, p) =>
                     {

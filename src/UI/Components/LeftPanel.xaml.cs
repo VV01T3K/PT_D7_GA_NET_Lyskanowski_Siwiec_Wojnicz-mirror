@@ -1,6 +1,6 @@
-﻿using System;
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
+using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.PersonNamespace;
 using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.src.UI;
 using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.ViewModel;
 

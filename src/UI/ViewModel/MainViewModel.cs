@@ -1,5 +1,5 @@
 ﻿using System.Collections.ObjectModel;
-using System.Windows;
+using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.PersonNamespace;
 
 namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.ViewModel
 {

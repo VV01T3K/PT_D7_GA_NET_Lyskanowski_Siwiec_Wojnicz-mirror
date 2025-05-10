@@ -1,8 +1,8 @@
-﻿using System;
-using System.Text;
+﻿using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls; // Added for TextBox
+using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.PersonNamespace;
 using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.ViewModel;
 
 namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.src.UI
@@ -20,6 +20,14 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.src.UI
             InitializeComponent();
 
             GenderComboBox.ItemsSource = Enum.GetValues(typeof(Person.Gender));
+            LanguageComboBox.ItemsSource = Enum.GetValues(typeof(LanguageProficiency.Language));
+            LanguageComboBox.SelectedIndex = 0;
+
+            ProficiencySlider.ValueChanged += (s, e) =>
+            {
+                if (ProficiencyLevelText != null)
+                    ProficiencyLevelText.Text = Math.Round(e.NewValue).ToString();
+            };
 
             textFields = new TextBox[]
             {
@@ -62,13 +70,25 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.src.UI
                 JobTitleTextBox.Text = randomPerson.JobTitle;
                 GenderComboBox.SelectedItem = randomPerson.PersonGender;
 
+                // Set language proficiency controls
+                LanguageComboBox.SelectedItem = randomPerson.LanguageProficiency.LanguageName;
+                ProficiencySlider.Value = randomPerson.LanguageProficiency.ProficiencyLevel;
+
+                // Disable controls
                 GenderComboBox.IsEnabled = false;
+                LanguageComboBox.IsEnabled = false;
+                ProficiencySlider.IsEnabled = false;
+
                 foreach (var field in textFields)
                     field.IsEnabled = false;
             }
             else
             {
-                GenderComboBox.IsEnabled = false;
+                // Enable controls
+                GenderComboBox.IsEnabled = true;
+                LanguageComboBox.IsEnabled = true;
+                ProficiencySlider.IsEnabled = true;
+
                 foreach (var field in textFields)
                     field.IsEnabled = true;
             }
@@ -117,13 +137,15 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.src.UI
                     age,
                     (Person.Gender)GenderComboBox.SelectedItem!,
                     PhoneNumberTextBox.Text,
-                    JobTitleTextBox.Text
+                    JobTitleTextBox.Text,
+                    new LanguageProficiency(
+                        (LanguageProficiency.Language)LanguageComboBox.SelectedItem!,
+                        (int)Math.Round(ProficiencySlider.Value)
+                    )
                 );
 
                 if (ViewModel.SelectedPerson != null)
-                {
                     ViewModel.SelectedPerson.Subordinates.Add(newPerson);
-                }
                 else
                     ViewModel.RootPeople.Add(newPerson);
 
@@ -147,7 +169,10 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.src.UI
         {
             foreach (var field in textFields)
                 field.Clear();
+
             GenderComboBox.SelectedItem = null;
+            LanguageComboBox.SelectedIndex = 0;
+            ProficiencySlider.Value = 5;
             UseRandomValues.IsChecked = false;
         }
 
