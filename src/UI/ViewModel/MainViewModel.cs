@@ -1,65 +1,64 @@
 ﻿using System.Collections.ObjectModel;
 using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.PersonNamespace;
 
-namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.ViewModel
+namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.ViewModel;
+
+internal class MainViewModel : ViewModelBase
 {
-    internal class MainViewModel : ViewModelBase
+    public ObservableCollection<Person> RootPeople { get; set; } = new();
+
+    public MainViewModel()
     {
-        public ObservableCollection<Person> RootPeople { get; set; } = new();
+        RootPeople.Add(Person.Generate(false));
+        RootPeople.Add(Person.Generate(false));
+        RootPeople.Add(Person.Generate(false));
+    }
 
-        public MainViewModel()
+    private Person? _selectedPerson;
+    public Person? SelectedPerson
+    {
+        get => _selectedPerson;
+        set
         {
-            RootPeople.Add(Person.Generate(false));
-            RootPeople.Add(Person.Generate(false));
-            RootPeople.Add(Person.Generate(false));
+            _selectedPerson = value;
+            OnPropertyChanged();
         }
+    }
 
-        private Person? _selectedPerson;
-        public Person? SelectedPerson
+    public void CreatePerson()
+    {
+        if (SelectedPerson == null)
+            return;
+        Person newPerson = Person.Generate();
+        SelectedPerson.Subordinates.Add(newPerson);
+        SelectedPerson = newPerson;
+    }
+
+    public void DeletePerson()
+    {
+        if (SelectedPerson == null)
+            return;
+
+        Person target = SelectedPerson;
+        SelectedPerson = null;
+
+        if (RootPeople.Remove(target))
+            return;
+
+        _ = RootPeople.Any(rootPerson => FindAndRemoveSubordinate(rootPerson, target));
+    }
+
+    private bool FindAndRemoveSubordinate(Person parent, Person target)
+    {
+        if (parent == target)
+            return true;
+        if (parent.Subordinates.Remove(target))
         {
-            get => _selectedPerson;
-            set
-            {
-                _selectedPerson = value;
-                OnPropertyChanged();
-            }
+            SelectedPerson = parent;
+            return true;
         }
-
-        public void CreatePerson()
-        {
-            if (SelectedPerson == null)
-                return;
-            Person newPerson = Person.Generate();
-            SelectedPerson.Subordinates.Add(newPerson);
-            SelectedPerson = newPerson;
-        }
-
-        public void DeletePerson()
-        {
-            if (SelectedPerson == null)
-                return;
-
-            Person target = SelectedPerson;
-            SelectedPerson = null;
-
-            if (RootPeople.Remove(target))
-                return;
-
-            _ = RootPeople.Any(rootPerson => FindAndRemoveSubordinate(rootPerson, target));
-        }
-
-        private bool FindAndRemoveSubordinate(Person parent, Person target)
-        {
-            if (parent == target)
-                return true;
-            if (parent.Subordinates.Remove(target))
-            {
-                SelectedPerson = parent;
-                return true;
-            }
-            return parent.Subordinates.Any(subordinate =>
-                FindAndRemoveSubordinate(subordinate, target)
-            );
-        }
+        return parent.Subordinates.Any(subordinate =>
+            FindAndRemoveSubordinate(subordinate, target)
+        );
     }
 }
