@@ -402,3 +402,7 @@ FodyWeavers.xsd
 
 # VS Code settings
 .vscode/
+.config/
+
+# Other
+Example/
