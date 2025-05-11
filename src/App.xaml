@@ -1,0 +1,11 @@
+<Application
+    x:Class="PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz"
+    xmlns:viewModel="clr-namespace:PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.ViewModel"
+    StartupUri="/src/UI/MainWindow.xaml">
+    <Application.Resources>
+        <viewModel:MainViewModel x:Key="MainViewModel" />
+    </Application.Resources>
+</Application>
