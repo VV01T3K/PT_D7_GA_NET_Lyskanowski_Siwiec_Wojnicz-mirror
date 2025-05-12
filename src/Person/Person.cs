@@ -1,10 +1,11 @@
 ﻿using System.Collections.ObjectModel;
 using System.Text;
+using System.Xml.Serialization;
 using Bogus;
 
 namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.PersonNamespace;
 
-class Person
+public class Person
 {
     public enum Gender
     {
@@ -12,17 +13,19 @@ class Person
         Female,
     }
 
+    [XmlIgnore]
     public Guid ID { get; private set; }
 
-    public string FirstName { get; private set; }
-    public string LastName { get; private set; }
+    public string FirstName { get; set; }
+    public string LastName { get; set; }
     public string FullName => $"{FirstName} {LastName}";
-    public int Age { get; private set; }
-    public Gender PersonGender { get; private set; }
-    public string PhoneNumber { get; private set; }
-    public string JobTitle { get; private set; }
-    public LanguageProficiency LanguageProficiency { get; private set; }
+    public int Age { get; set; }
+    public Gender PersonGender { get; set; }
+    public string PhoneNumber { get; set; }
+    public string JobTitle { get; set; }
+    public LanguageProficiency LanguageProficiency { get; set; }
 
+    [XmlArray("Subordinates")]
     public ObservableCollection<Person> Subordinates { get; } = new();
 
     public Person(
@@ -35,7 +38,7 @@ class Person
         LanguageProficiency languageProficiency
     )
     {
-        ID = Guid.NewGuid();
+        ID = Guid.CreateVersion7();
         FirstName = firstName;
         LastName = lastName;
         Age = age;
@@ -47,7 +50,7 @@ class Person
 
     public Person()
     {
-        ID = Guid.NewGuid();
+        ID = Guid.CreateVersion7();
         FirstName = string.Empty;
         LastName = string.Empty;
         PhoneNumber = string.Empty;

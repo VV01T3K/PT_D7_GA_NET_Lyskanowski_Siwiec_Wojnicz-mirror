@@ -61,4 +61,26 @@ internal class MainViewModel : ViewModelBase
             FindAndRemoveSubordinate(subordinate, target)
         );
     }
+
+    public List<Person> GetAllSubordinates(Person person)
+    {
+        List<Person> allSubordinates = new();
+        foreach (var subordinate in person.Subordinates)
+        {
+            allSubordinates.Add(subordinate);
+            allSubordinates.AddRange(GetAllSubordinates(subordinate));
+        }
+        return allSubordinates;
+    }
+
+    public List<Person> GetAllPeople()
+    {
+        List<Person> allPeople = new List<Person>();
+        foreach (var man in RootPeople)
+        {
+            allPeople.Add(man);
+            allPeople.AddRange(GetAllSubordinates(man));
+        }
+        return allPeople;
+    }
 }

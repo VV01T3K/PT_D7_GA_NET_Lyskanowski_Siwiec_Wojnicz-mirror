@@ -27,6 +27,8 @@
             SelectedItemChanged="PersonTreeView_SelectedPersonChanged">
             <TreeView.ContextMenu>
                 <ContextMenu>
+                    <MenuItem Click="LINQ_First" Header="First LINQ query" />
+                    <MenuItem Click="LINQ_Second" Header="Second LINQ query" />
                     <MenuItem Click="CreateRootPerson_Click" Header="Create Root Person" />
                 </ContextMenu>
             </TreeView.ContextMenu>
@@ -35,6 +37,7 @@
                     <TextBlock Tag="{Binding}" Text="{Binding FullName}">
                         <TextBlock.ContextMenu>
                             <ContextMenu>
+                                <MenuItem Click="SerializePerson_Click" Header="Serialize" />
                                 <MenuItem Click="CreateMenuPerson_Click" Header="Create" />
                                 <MenuItem Click="DeleteMenuPerson_Click" Header="Delete" />
                             </ContextMenu>

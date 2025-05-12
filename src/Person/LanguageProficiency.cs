@@ -1,6 +1,6 @@
 namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.PersonNamespace;
 
-class LanguageProficiency
+public class LanguageProficiency
 {
     private int proficiencyLevel;
 
@@ -37,6 +37,12 @@ class LanguageProficiency
     {
         LanguageName = languageName;
         ProficiencyLevel = proficiencyLevel;
+    }
+
+    public LanguageProficiency()
+    {
+        LanguageName = Language.English;
+        ProficiencyLevel = 1;
     }
 
     public override string ToString() => $"{LanguageName} (Level {ProficiencyLevel})";
