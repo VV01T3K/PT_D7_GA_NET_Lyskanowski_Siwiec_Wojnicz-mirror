@@ -27,6 +27,7 @@
             SelectedItemChanged="PersonTreeView_SelectedPersonChanged">
             <TreeView.ContextMenu>
                 <ContextMenu>
+                    <MenuItem Click="CreateHTML_Click" Header="To HTML" />
                     <MenuItem Click="LINQ_First" Header="First LINQ query" />
                     <MenuItem Click="LINQ_Second" Header="Second LINQ query" />
                     <MenuItem Click="CreateRootPerson_Click" Header="Create Root Person" />

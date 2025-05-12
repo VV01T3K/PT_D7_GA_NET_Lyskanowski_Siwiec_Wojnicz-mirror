@@ -7,12 +7,13 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     Title="Create New Person"
     Width="400"
-    Height="470"
+    Height="500"
     ResizeMode="NoResize"
     WindowStartupLocation="CenterOwner"
     mc:Ignorable="d">
     <Grid Margin="10">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -171,8 +172,36 @@
             VerticalAlignment="Top"
             Click="UseRandomValues_Click"
             Content="Generate Random Values" />
+
+        <TextBlock
+            Grid.Row="11"
+            Grid.Column="0"
+            Margin="0,5"
+            VerticalAlignment="Center"
+            Text="XML string:" />
         <StackPanel
             Grid.Row="11"
+            Grid.Column="1"
+            Margin="0,5,0,0"
+            Orientation="Horizontal">
+            <TextBox
+                x:Name="XMLTextBox"
+                Width="150"
+                Height="50"
+                Margin="0,5"
+                AcceptsReturn="True"
+                HorizontalScrollBarVisibility="Auto"
+                VerticalScrollBarVisibility="Auto" />
+            <Button
+                Width="100"
+                Height="28"
+                Margin="4,0,10,0"
+                Click="CreateWithXml_Click"
+                Content="Create with XML" />
+        </StackPanel>
+
+        <StackPanel
+            Grid.Row="12"
             Grid.Column="0"
             Grid.ColumnSpan="2"
             Margin="0,15,0,0"
@@ -181,7 +210,7 @@
             <Button
                 Width="80"
                 Height="28"
-                Margin="0,0,100,0"
+                Margin="0,0,70,0"
                 Click="ClearButton_Click"
                 Content="Clear" />
             <Button

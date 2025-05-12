@@ -93,4 +93,9 @@ public partial class LeftPanel : UserControl
 
     private void TextBlock_ContextMenuOpening(object sender, ContextMenuEventArgs e) =>
         ViewModel.SelectedPerson = (sender as TextBlock)?.Tag as Person;
+
+    private void CreateHTML_Click(object sender, RoutedEventArgs e)
+    {
+        XHtmlConverter.ConvertToXHtml(ViewModel.GetAllPeople().ToList(), "converted.html");
+    }
 }

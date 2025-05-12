@@ -1,7 +1,10 @@
-﻿using System.Text;
+﻿using System.IO;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls; // Added for TextBox
+using System.Xml;
+using System.Xml.Serialization;
 using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.PersonNamespace;
 using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.ViewModel;
 
@@ -174,5 +177,47 @@ public partial class CreatePersonDialog : Window
     {
         DialogResult = false;
         Close();
+    }
+
+    private void CreateWithXml_Click(object sender, RoutedEventArgs e)
+    {
+        String xml = XMLTextBox.Text;
+        var deserializer = new XmlSerializer(typeof(Person));
+        using (StringReader reader = new StringReader(xml))
+        {
+            try
+            {
+                Person newPerson = (Person)deserializer.Deserialize(reader)!;
+                if (ViewModel.SelectedPerson != null)
+                    ViewModel.SelectedPerson.Subordinates.Add(newPerson);
+                else
+                    ViewModel.RootPeople.Add(newPerson);
+
+                ViewModel.SelectedPerson = newPerson;
+
+                DialogResult = true;
+                Close();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Error creating person: {ex.Message}",
+                    "Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error
+                );
+            }
+        }
+        XmlDocument doc = new XmlDocument();
+        doc.LoadXml(xml);
+        var unique = doc.SelectNodes("//Person")
+            .OfType<XmlElement>()
+            .DistinctBy(element => element.GetElementsByTagName("Age")[0]!.InnerText)
+            .ToList();
+        foreach (var element in unique)
+        {
+            var newPerson = (Person)deserializer.Deserialize(new StringReader(element.OuterXml))!;
+            Console.WriteLine(newPerson);
+        }
     }
 }
