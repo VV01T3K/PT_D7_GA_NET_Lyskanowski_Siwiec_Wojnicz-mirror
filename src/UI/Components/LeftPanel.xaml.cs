@@ -1,49 +1,101 @@
-﻿using System;
+﻿using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.src.UI;
+using System.Xml.Serialization;
+using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.PersonNamespace;
 using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.ViewModel;
 
-namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI
+namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI;
+
+/// <summary>
+/// Interaction logic for LeftPanel.xaml
+/// </summary>
+public partial class LeftPanel : UserControl
 {
-    /// <summary>
-    /// Interaction logic for LeftPanel.xaml
-    /// </summary>
-    public partial class LeftPanel : UserControl
+    private MainViewModel ViewModel =>
+        DataContext as MainViewModel
+        ?? throw new InvalidOperationException("DataContext is not set.");
+
+    public LeftPanel()
     {
-        private MainViewModel ViewModel =>
-            DataContext as MainViewModel
-            ?? throw new InvalidOperationException("DataContext is not set.");
+        InitializeComponent();
+    }
 
-        public LeftPanel()
+    private void PersonTreeView_SelectedPersonChanged(
+        object sender,
+        RoutedPropertyChangedEventArgs<object> e
+    ) => ViewModel.SelectedPerson = e.NewValue as Person;
+
+    private void CreateMenuPerson_Click(object sender, RoutedEventArgs e) =>
+        new CreatePersonDialog()
+            .SetViewModel(ViewModel)
+            .SetOwner(Window.GetWindow(this))
+            .ShowDialogWindow();
+
+    private void CreateRootPerson_Click(object sender, RoutedEventArgs e)
+    {
+        ViewModel.SelectedPerson = null;
+        new CreatePersonDialog()
+            .SetViewModel(ViewModel)
+            .SetOwner(Window.GetWindow(this))
+            .ShowDialogWindow();
+    }
+
+    private IEnumerable<dynamic> QueryPeople() =>
+        ViewModel
+            .GetAllPeople()
+            .Where((person, idx) => idx % 2 == 1)
+            .Select(person => new
+            {
+                SUM_OF = person.LanguageProficiency.ProficiencyLevel,
+                UPPERCASE = person.LanguageProficiency.LanguageName.ToString().ToUpper(),
+            });
+
+    private void LINQ_First(object sender, RoutedEventArgs e)
+    {
+        var query = QueryPeople();
+        foreach (var value in query)
         {
-            InitializeComponent();
+            Console.WriteLine($"Language: {value.UPPERCASE}, Proficiency: {value.SUM_OF}");
         }
+    }
 
-        private void PersonTreeView_SelectedPersonChanged(
-            object sender,
-            RoutedPropertyChangedEventArgs<object> e
-        ) => ViewModel.SelectedPerson = e.NewValue as Person;
-
-        private void CreateMenuPerson_Click(object sender, RoutedEventArgs e) =>
-            new CreatePersonDialog()
-                .SetViewModel(ViewModel)
-                .SetOwner(Window.GetWindow(this))
-                .ShowDialogWindow();
-
-        private void CreateRootPerson_Click(object sender, RoutedEventArgs e)
+    private void LINQ_Second(object sender, RoutedEventArgs e)
+    {
+        var query = QueryPeople()
+            .GroupBy(item => item.UPPERCASE)
+            .Select(group => new
+            {
+                UPPERCASE = group.Key,
+                AVG = group.Average(item => item.SUM_OF),
+            });
+        foreach (var group in query)
         {
-            ViewModel.SelectedPerson = null;
-            new CreatePersonDialog()
-                .SetViewModel(ViewModel)
-                .SetOwner(Window.GetWindow(this))
-                .ShowDialogWindow();
+            Console.WriteLine($"Group: {group.UPPERCASE}, Average: {group.AVG}");
         }
+    }
 
-        private void DeleteMenuPerson_Click(object sender, RoutedEventArgs e) =>
-            ViewModel.DeletePerson();
+    private void SerializePerson_Click(object sender, RoutedEventArgs e)
+    {
+        var selectedPerson = ViewModel.SelectedPerson;
+        if (selectedPerson == null)
+            return;
+        var serializer = new XmlSerializer(typeof(Person));
+        using (var writer = new StringWriter())
+        {
+            serializer.Serialize(writer, selectedPerson);
+            Console.Write(writer.ToString());
+        }
+    }
 
-        private void TextBlock_ContextMenuOpening(object sender, ContextMenuEventArgs e) =>
-            ViewModel.SelectedPerson = (sender as TextBlock)?.Tag as Person;
+    private void DeleteMenuPerson_Click(object sender, RoutedEventArgs e) =>
+        ViewModel.DeletePerson();
+
+    private void TextBlock_ContextMenuOpening(object sender, ContextMenuEventArgs e) =>
+        ViewModel.SelectedPerson = (sender as TextBlock)?.Tag as Person;
+
+    private void CreateHTML_Click(object sender, RoutedEventArgs e)
+    {
+        XHtmlConverter.ConvertToXHtml(ViewModel.GetAllPeople().ToList(), "converted.html");
     }
 }

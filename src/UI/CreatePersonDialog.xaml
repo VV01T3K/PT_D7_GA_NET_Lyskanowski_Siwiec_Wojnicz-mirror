@@ -1,18 +1,21 @@
 ﻿<Window
-    x:Class="PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.src.UI.CreatePersonDialog"
+    x:Class="PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.CreatePersonDialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:local="clr-namespace:PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.src.UI"
+    xmlns:local="clr-namespace:PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     Title="Create New Person"
     Width="400"
-    Height="470"
+    Height="500"
     ResizeMode="NoResize"
     WindowStartupLocation="CenterOwner"
     mc:Ignorable="d">
     <Grid Margin="10">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -111,7 +114,6 @@
             Grid.Row="6"
             Grid.Column="1"
             Margin="0,5" />
-
         <TextBlock
             Grid.Row="7"
             Grid.Column="0"
@@ -124,18 +126,82 @@
             Grid.Column="1"
             Margin="0,5" />
 
+        <TextBlock
+            Grid.Row="8"
+            Grid.Column="0"
+            Margin="0,5"
+            VerticalAlignment="Center"
+            Text="Language:" />
+        <ComboBox
+            x:Name="LanguageComboBox"
+            Grid.Row="8"
+            Grid.Column="1"
+            Margin="0,5" />
+
+        <TextBlock
+            Grid.Row="9"
+            Grid.Column="0"
+            Margin="0,5"
+            VerticalAlignment="Center"
+            Text="Proficiency Level:" />
+        <Slider
+            x:Name="ProficiencySlider"
+            Grid.Row="9"
+            Grid.Column="1"
+            Margin="0,5"
+            IsSnapToTickEnabled="True"
+            Maximum="10"
+            Minimum="1"
+            TickFrequency="1"
+            TickPlacement="BottomRight"
+            Value="5" />
+
+        <TextBlock
+            x:Name="ProficiencyLevelText"
+            Grid.Row="9"
+            Grid.Column="1"
+            Margin="0,25,0,0"
+            HorizontalAlignment="Center"
+            Text="5" />
 
         <CheckBox
             x:Name="UseRandomValues"
-            Grid.Row="8"
+            Grid.Row="10"
             Grid.Column="1"
             Margin="0,10"
             VerticalAlignment="Top"
             Click="UseRandomValues_Click"
             Content="Generate Random Values" />
 
+        <TextBlock
+            Grid.Row="11"
+            Grid.Column="0"
+            Margin="0,5"
+            VerticalAlignment="Center"
+            Text="XML string:" />
         <StackPanel
-            Grid.Row="9"
+            Grid.Row="11"
+            Grid.Column="1"
+            Margin="0,5,0,0"
+            Orientation="Horizontal">
+            <TextBox
+                x:Name="XMLTextBox"
+                Width="150"
+                Height="50"
+                Margin="0,5"
+                AcceptsReturn="True"
+                HorizontalScrollBarVisibility="Auto"
+                VerticalScrollBarVisibility="Auto" />
+            <Button
+                Width="100"
+                Height="28"
+                Margin="4,0,10,0"
+                Click="CreateWithXml_Click"
+                Content="Create with XML" />
+        </StackPanel>
+
+        <StackPanel
+            Grid.Row="12"
             Grid.Column="0"
             Grid.ColumnSpan="2"
             Margin="0,15,0,0"
@@ -144,7 +210,7 @@
             <Button
                 Width="80"
                 Height="28"
-                Margin="0,0,100,0"
+                Margin="0,0,70,0"
                 Click="ClearButton_Click"
                 Content="Clear" />
             <Button
