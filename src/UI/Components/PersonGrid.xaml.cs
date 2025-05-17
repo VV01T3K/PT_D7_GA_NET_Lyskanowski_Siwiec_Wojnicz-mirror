@@ -27,7 +27,7 @@ public partial class PersonGrid : UserControl
             LanguageProficiencyColumn.SortMemberPath = "LanguageProficiency";
         }
 
-        SearchComboBox.ItemsSource = typeof(Person)
+        var propertyNames = typeof(Person)
             .GetProperties()
             .Select(p =>
             {
@@ -40,13 +40,20 @@ public partial class PersonGrid : UserControl
 
                 return name;
             })
+            .Where(name => name != null)
             .ToList();
+
+        SearchComboBox.ItemsSource = propertyNames;
+
+        if (propertyNames.Any())
+            SearchComboBox.SelectedItem = propertyNames[0];
     }
 
     public void SearchButton_Click(object sender, RoutedEventArgs e)
     {
         var searched = ViewModel
-            .RootPeople.ToList()
+            .GetAllPeople()
+            .ToList()
             .Where(p =>
                 p.GetType()
                     .GetProperty(SearchComboBox.SelectedItem.ToString())
