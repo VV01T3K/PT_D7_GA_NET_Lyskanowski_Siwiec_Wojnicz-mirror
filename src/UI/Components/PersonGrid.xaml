@@ -11,34 +11,36 @@
     <DockPanel>
         <ToolBar DockPanel.Dock="Top">
             <Label
-                Width="80"
-                Height="25"
+                Width="100"
+                Height="30"
                 Margin="0"
                 VerticalAlignment="Top"
                 Content="Search for:" />
             <TextBox
                 Name="SearchTextBox"
-                Width="120"
+                Width="150"
+                Height="30"
                 Margin="0,2,0,1" />
             <Label
-                Height="25"
+                Width="100"
+                Height="30"
                 VerticalAlignment="Top"
                 Content="Search in:" />
             <ComboBox
                 Name="SearchComboBox"
-                Width="120"
-                Height="25"
+                Width="150"
+                Height="30"
                 Margin="0"
                 VerticalAlignment="Top" />
             <Button
-                Width="75"
-                Height="25"
+                Width="90"
+                Height="30"
                 VerticalAlignment="Top"
                 Click="SearchButton_Click"
                 Content="Search" />
             <Button
-                Width="75"
-                Height="25"
+                Width="90"
+                Height="30"
                 VerticalAlignment="Top"
                 Click="ResetButton_Click"
                 Content="Reset" />
