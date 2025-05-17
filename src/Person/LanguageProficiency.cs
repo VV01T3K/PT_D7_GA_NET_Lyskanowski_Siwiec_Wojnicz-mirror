@@ -42,7 +42,7 @@ public class LanguageProficiency : IComparable
     public LanguageProficiency()
     {
         LanguageName = Language.English;
-        ProficiencyLevel = 1;
+        ProficiencyLevel = 5;
     }
 
     public override string ToString() => $"{LanguageName} (Level {ProficiencyLevel})";

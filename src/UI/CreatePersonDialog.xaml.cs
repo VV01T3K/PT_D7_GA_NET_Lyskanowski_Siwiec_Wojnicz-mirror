@@ -147,6 +147,7 @@ public partial class CreatePersonDialog : Window
                 ViewModel.RootPeople.Add(newPerson);
 
             ViewModel.SelectedPerson = newPerson;
+            ViewModel.UpdateViewRootPeople();
 
             DialogResult = true;
             Close();

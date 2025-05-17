@@ -51,24 +51,21 @@ public partial class PersonGrid : UserControl
 
     public void SearchButton_Click(object sender, RoutedEventArgs e)
     {
-        var searched = ViewModel
-            .GetAllPeople()
-            .ToList()
-            .Where(p =>
-                p.GetType()
-                    .GetProperty(SearchComboBox.SelectedItem?.ToString() ?? string.Empty)
-                    ?.GetValue(p)
-                    ?.ToString()
-                    ?.Contains(SearchTextBox.Text) ?? false
-            );
+        var searched = ViewModel.ViewRootPeople.Where(p =>
+            p.GetType()
+                .GetProperty(SearchComboBox.SelectedItem?.ToString() ?? string.Empty)
+                ?.GetValue(p)
+                ?.ToString()
+                ?.Contains(SearchTextBox.Text) ?? false
+        );
 
         ViewModel.ViewRootPeople = new ObservableCollection<Person>(searched);
     }
 
     public void ResetButton_Click(object sender, RoutedEventArgs e)
     {
-        ViewModel.ViewRootPeople = ViewModel.RootPeople;
         SearchTextBox.Text = string.Empty;
+        ViewModel.UpdateViewRootPeople();
     }
 
     public void DeleteButton_Click(object sender, RoutedEventArgs e)
@@ -77,6 +74,22 @@ public partial class PersonGrid : UserControl
         {
             ViewModel.SelectedPerson = person;
             ViewModel.DeletePerson();
+        }
+    }
+
+    private void DataGrid_AddingNewItem(object sender, AddingNewItemEventArgs e)
+    {
+        var newPerson = new Person();
+        e.NewItem = newPerson;
+        ViewModel.RootPeople.Add(newPerson);
+    }
+
+    private void DataGrid_RowEditEnding(object sender, DataGridRowEditEndingEventArgs e)
+    {
+        if (e.EditAction == DataGridEditAction.Commit)
+        {
+            ViewModel.OnPropertyChangedRootPeople();
+            Console.WriteLine("Row edit ended");
         }
     }
 }

@@ -45,7 +45,13 @@
                 Click="ResetButton_Click"
                 Content="Reset" />
         </ToolBar>
-        <DataGrid AutoGenerateColumns="False" ItemsSource="{Binding ViewRootPeople, UpdateSourceTrigger=PropertyChanged}">
+        <DataGrid
+            Name="PeopleDataGrid"
+            AddingNewItem="DataGrid_AddingNewItem"
+            AutoGenerateColumns="False"
+            CanUserAddRows="True"
+            ItemsSource="{Binding ViewRootPeople, UpdateSourceTrigger=PropertyChanged}"
+            RowEditEnding="DataGrid_RowEditEnding">
             <DataGrid.Columns>
                 <DataGridTextColumn Binding="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}" Header="FirstName" />
                 <DataGridTextColumn Binding="{Binding LastName, UpdateSourceTrigger=PropertyChanged}" Header="LastName" />
@@ -99,6 +105,10 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
+                <DataGridTextColumn
+                    Width="*"
+                    Binding="{Binding ID, UpdateSourceTrigger=PropertyChanged}"
+                    Header="ID" />
             </DataGrid.Columns>
         </DataGrid>
     </DockPanel>

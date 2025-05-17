@@ -55,7 +55,7 @@ public class Person
         LastName = string.Empty;
         PhoneNumber = string.Empty;
         JobTitle = string.Empty;
-        LanguageProficiency = null!;
+        LanguageProficiency = new LanguageProficiency();
     }
 
     public override string ToString() =>
