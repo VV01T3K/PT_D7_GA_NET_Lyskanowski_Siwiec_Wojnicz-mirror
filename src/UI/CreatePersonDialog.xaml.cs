@@ -93,21 +93,21 @@ public partial class CreatePersonDialog : Window
 
     private void CreateButton_Click(object sender, RoutedEventArgs e)
     {
-        Person? newPerson = PersonFormValidator.ValidateWindowed(
-            new PersonForm()
-                .fillFirstName(FirstNameTextBox.Text)
-                .fillLastName(LastNameTextBox.Text)
-                .fillAge(AgeTextBox.Text)
-                .fillPhoneNumber(PhoneNumberTextBox.Text)
-                .fillJobTitle(JobTitleTextBox.Text)
-                .fillPersonGender(GenderComboBox.SelectedItem)
-                .fillLanguage(LanguageComboBox.SelectedItem, ProficiencyLevelText.Text)
-        );
+        // Person? newPerson = PersonFormValidator.ValidateWindowed(
+        //     new PersonForm()
+        //         .fillFirstName(FirstNameTextBox.Text)
+        //         .fillLastName(LastNameTextBox.Text)
+        //         .fillAge(AgeTextBox.Text)
+        //         .fillPhoneNumber(PhoneNumberTextBox.Text)
+        //         .fillJobTitle(JobTitleTextBox.Text)
+        //         .fillPersonGender(GenderComboBox.SelectedItem)
+        //         .fillLanguage(LanguageComboBox.SelectedItem, ProficiencyLevelText.Text)
+        // );
 
-        if (newPerson == null)
-            return;
+        // if (newPerson == null)
+        //     return;
 
-        ViewModel.AddPerson(newPerson);
+        // ViewModel.AddPerson(newPerson);
 
         DialogResult = true;
         Close();
@@ -132,53 +132,53 @@ public partial class CreatePersonDialog : Window
 
     private void CreateWithXml_Click(object sender, RoutedEventArgs e)
     {
-        String xml = XMLTextBox.Text;
-        if (string.IsNullOrWhiteSpace(xml))
-        {
-            MessageBox.Show(
-                "XML cannot be empty.",
-                "Error",
-                MessageBoxButton.OK,
-                MessageBoxImage.Error
-            );
-            return;
-        }
-        var deserializer = new XmlSerializer(typeof(Person));
-        using (StringReader reader = new StringReader(xml))
-        {
-            try
-            {
-                Person newPerson = (Person)deserializer.Deserialize(reader)!;
-                if (ViewModel.SelectedPerson != null)
-                    ViewModel.SelectedPerson.Subordinates.Add(newPerson);
-                else
-                    ViewModel.RootPeople.Add(newPerson);
+        // String xml = XMLTextBox.Text;
+        // if (string.IsNullOrWhiteSpace(xml))
+        // {
+        //     MessageBox.Show(
+        //         "XML cannot be empty.",
+        //         "Error",
+        //         MessageBoxButton.OK,
+        //         MessageBoxImage.Error
+        //     );
+        //     return;
+        // }
+        // var deserializer = new XmlSerializer(typeof(Person));
+        // using (StringReader reader = new StringReader(xml))
+        // {
+        //     try
+        //     {
+        //         Person newPerson = (Person)deserializer.Deserialize(reader)!;
+        //         if (ViewModel.SelectedPerson != null)
+        //             ViewModel.SelectedPerson.Subordinates.Add(newPerson);
+        //         else
+        //             ViewModel.RootPeople.Add(newPerson);
 
-                ViewModel.SelectedPerson = newPerson;
+        //         ViewModel.SelectedPerson = newPerson;
 
-                DialogResult = true;
-                Close();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    $"Error creating person: {ex.Message}",
-                    "Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error
-                );
-            }
-        }
-        XmlDocument doc = new XmlDocument();
-        doc.LoadXml(xml);
-        var unique = doc.SelectNodes("//Person")!
-            .OfType<XmlElement>()
-            .DistinctBy(element => element.GetElementsByTagName("Age")[0]!.InnerText)
-            .ToList();
-        foreach (var element in unique)
-        {
-            var newPerson = (Person)deserializer.Deserialize(new StringReader(element.OuterXml))!;
-            Console.WriteLine(newPerson);
-        }
+        //         DialogResult = true;
+        //         Close();
+        //     }
+        //     catch (Exception ex)
+        //     {
+        //         MessageBox.Show(
+        //             $"Error creating person: {ex.Message}",
+        //             "Error",
+        //             MessageBoxButton.OK,
+        //             MessageBoxImage.Error
+        //         );
+        //     }
+        // }
+        // XmlDocument doc = new XmlDocument();
+        // doc.LoadXml(xml);
+        // var unique = doc.SelectNodes("//Person")!
+        //     .OfType<XmlElement>()
+        //     .DistinctBy(element => element.GetElementsByTagName("Age")[0]!.InnerText)
+        //     .ToList();
+        // foreach (var element in unique)
+        // {
+        //     var newPerson = (Person)deserializer.Deserialize(new StringReader(element.OuterXml))!;
+        //     Console.WriteLine(newPerson);
+        // }
     }
 }

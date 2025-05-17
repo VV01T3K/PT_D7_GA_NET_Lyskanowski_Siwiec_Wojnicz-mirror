@@ -20,7 +20,7 @@ public partial class PersonGrid : UserControl
         InitializeComponent();
 
         if (
-            LanguageProficiencyColumn is DataGridTemplateColumn
+            LanguageProficiencyColumn != null
             && typeof(LanguageProficiency).GetInterface("IComparable") != null
         )
         {
@@ -59,7 +59,7 @@ public partial class PersonGrid : UserControl
                 ?.Contains(SearchTextBox.Text) ?? false
         );
 
-        ViewModel.ViewRootPeople = new ObservableCollection<Person>(searched);
+        ViewModel.ViewRootPeople = new ObservableCollection<PersonViewModel>(searched);
     }
 
     public void ResetButton_Click(object sender, RoutedEventArgs e)
@@ -70,7 +70,7 @@ public partial class PersonGrid : UserControl
 
     public void DeleteButton_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is Button button && button.DataContext is Person person)
+        if (sender is Button button && button.DataContext is PersonViewModel person)
         {
             ViewModel.SelectedPerson = person;
             ViewModel.DeletePerson();
@@ -79,9 +79,9 @@ public partial class PersonGrid : UserControl
 
     private void DataGrid_AddingNewItem(object sender, AddingNewItemEventArgs e)
     {
-        var newPerson = new Person();
+        var newPerson = new PersonViewModel();
         e.NewItem = newPerson;
-        ViewModel.RootPeople.Add(newPerson);
+        ViewModel.AddPerson(newPerson);
     }
 
     private void DataGrid_RowEditEnding(object sender, DataGridRowEditEndingEventArgs e)

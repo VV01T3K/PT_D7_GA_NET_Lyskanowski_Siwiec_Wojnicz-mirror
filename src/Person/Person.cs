@@ -1,5 +1,4 @@
-﻿using System.Collections.ObjectModel;
-using System.Text;
+﻿using System.Text;
 using System.Xml.Serialization;
 using Bogus;
 
@@ -26,7 +25,7 @@ public class Person
     public LanguageProficiency LanguageProficiency { get; set; }
 
     [XmlArray("Subordinates")]
-    public ObservableCollection<Person> Subordinates { get; } = new();
+    public List<Person> Subordinates { get; private set; } = new();
 
     public Person(
         string firstName,

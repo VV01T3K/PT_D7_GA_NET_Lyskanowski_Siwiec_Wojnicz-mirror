@@ -3,10 +3,10 @@ using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.PersonNamespace;
 
 namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.ViewModel;
 
-internal class MainViewModel : ViewModelBase
+public class MainViewModel : ViewModelBase
 {
-    private ObservableCollection<Person> _rootPeople = new();
-    public ObservableCollection<Person> RootPeople
+    private ObservableCollection<PersonViewModel> _rootPeople = [];
+    public ObservableCollection<PersonViewModel> RootPeople
     {
         get => _rootPeople;
         set
@@ -17,8 +17,8 @@ internal class MainViewModel : ViewModelBase
         }
     }
 
-    private ObservableCollection<Person>? _viewRootPeople;
-    public ObservableCollection<Person> ViewRootPeople
+    private ObservableCollection<PersonViewModel>? _viewRootPeople;
+    public ObservableCollection<PersonViewModel> ViewRootPeople
     {
         get => _viewRootPeople!;
         set
@@ -38,12 +38,12 @@ internal class MainViewModel : ViewModelBase
         SelectedPerson = null;
         RootPeople.Clear();
         for (int i = 0; i < 10; i++)
-            RootPeople.Add(Person.Generate(false));
+            RootPeople.Add(new PersonViewModel(Person.Generate(false)));
         UpdateViewRootPeople();
     }
 
-    private Person? _selectedPerson;
-    public Person? SelectedPerson
+    private PersonViewModel? _selectedPerson;
+    public PersonViewModel? SelectedPerson
     {
         get => _selectedPerson;
         set
@@ -53,29 +53,30 @@ internal class MainViewModel : ViewModelBase
         }
     }
 
-    public void AddPerson(Person person)
+    public void AddPerson(PersonViewModel person)
     {
-        if (SelectedPerson == null)
+        if (SelectedPerson is null)
             RootPeople.Add(person);
         else
-            SelectedPerson.Subordinates.Add(person);
+            SelectedPerson.AddSubordinate(person);
 
         SelectedPerson = person;
         UpdateViewRootPeople();
     }
 
-    public void OnPropertyChangedRootPeople() =>
-        RootPeople = new ObservableCollection<Person>(RootPeople.ToList());
+    public void OnPropertyChangedRootPeople() => RootPeople = new(RootPeople);
 
     public void UpdateViewRootPeople() =>
-        ViewRootPeople = new ObservableCollection<Person>(GetAllPeople());
+        ViewRootPeople = new ObservableCollection<PersonViewModel>(
+            GetAllPeople().Select(p => new PersonViewModel(p)).ToList()
+        );
 
     public void DeletePerson()
     {
         if (SelectedPerson == null)
             return;
 
-        Person target = SelectedPerson;
+        PersonViewModel target = SelectedPerson;
         SelectedPerson = null;
 
         if (RootPeople.Remove(target))
@@ -89,7 +90,7 @@ internal class MainViewModel : ViewModelBase
         UpdateViewRootPeople();
     }
 
-    private bool FindAndRemoveSubordinate(Person parent, Person target)
+    private bool FindAndRemoveSubordinate(PersonViewModel parent, PersonViewModel target)
     {
         if (parent == target)
             return true;
@@ -103,24 +104,24 @@ internal class MainViewModel : ViewModelBase
         );
     }
 
-    public List<Person> GetAllSubordinates(Person person)
+    public static List<Person> GetAllSubordinates(Person person)
     {
-        List<Person> allSubordinates = new();
+        List<Person> subordinates = [];
         foreach (var subordinate in person.Subordinates)
         {
-            allSubordinates.Add(subordinate);
-            allSubordinates.AddRange(GetAllSubordinates(subordinate));
+            subordinates.Add(subordinate);
+            subordinates.AddRange(GetAllSubordinates(subordinate));
         }
-        return allSubordinates;
+        return subordinates;
     }
 
     public List<Person> GetAllPeople()
     {
-        List<Person> allPeople = new List<Person>();
-        foreach (var man in RootPeople)
+        List<Person> allPeople = [];
+        foreach (var person in RootPeople)
         {
-            allPeople.Add(man);
-            allPeople.AddRange(GetAllSubordinates(man));
+            allPeople.Add(person.Person);
+            allPeople.AddRange(GetAllSubordinates(person.Person));
         }
         return allPeople;
     }
