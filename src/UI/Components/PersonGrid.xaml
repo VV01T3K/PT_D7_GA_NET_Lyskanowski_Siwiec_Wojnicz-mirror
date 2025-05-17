@@ -61,7 +61,28 @@
                         <DataTemplate>
                             <StackPanel>
                                 <ComboBox ItemsSource="{Binding Source={StaticResource LanguageEnum}}" SelectedItem="{Binding LanguageProficiency.LanguageName, UpdateSourceTrigger=PropertyChanged}" />
-                                <TextBox Text="{Binding LanguageProficiency.ProficiencyLevel, UpdateSourceTrigger=PropertyChanged}" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Slider
+                                        Grid.Column="0"
+                                        VerticalAlignment="Center"
+                                        IsSnapToTickEnabled="True"
+                                        Maximum="10"
+                                        Minimum="1"
+                                        TickFrequency="1"
+                                        TickPlacement="BottomRight"
+                                        Value="{Binding LanguageProficiency.ProficiencyLevel, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        MinWidth="10"
+                                        Margin="5,0"
+                                        VerticalAlignment="Center"
+                                        Text="{Binding LanguageProficiency.ProficiencyLevel}"
+                                        TextAlignment="Right" />
+                                </Grid>
                             </StackPanel>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
@@ -69,12 +90,12 @@
                 <DataGridTemplateColumn Header="Actions">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <Button 
-                                Content="Delete" 
-                                Click="DeleteButton_Click" 
-                                Width="60" 
-                                Height="25" 
-                                Margin="5" />
+                            <Button
+                                Width="60"
+                                Height="25"
+                                Margin="5"
+                                Click="DeleteButton_Click"
+                                Content="Delete" />
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>

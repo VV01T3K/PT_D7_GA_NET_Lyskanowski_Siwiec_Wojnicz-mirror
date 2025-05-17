@@ -15,7 +15,7 @@
     <DockPanel>
         <ui:MenuBar DockPanel.Dock="Top" />
         <TabControl>
-            <TabItem Header="Tab 1">
+            <TabItem Header="Tree View">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="1*" />
@@ -36,7 +36,7 @@
                 </Grid>
             </TabItem>
 
-            <TabItem Header="Tab 2">
+            <TabItem Header="DataGrid View">
                 <ui:PersonGrid />
             </TabItem>
 
