@@ -66,21 +66,18 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <!-- <DataGridTemplateColumn x:Name="ActionsColumn" Header="Actions">
+                <DataGridTemplateColumn Header="Actions">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <Button
-                                Width="75"
-                                Height="25"
-                                Margin="0,0,5,0"
-                                Command="{Binding DeletePerson}"
-                                CommandParameter="{Binding}"
-                                Content="Delete" />
-
+                            <Button 
+                                Content="Delete" 
+                                Click="DeleteButton_Click" 
+                                Width="60" 
+                                Height="25" 
+                                Margin="5" />
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
-                </DataGridTemplateColumn>-->
-
+                </DataGridTemplateColumn>
             </DataGrid.Columns>
         </DataGrid>
     </DockPanel>

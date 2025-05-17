@@ -97,5 +97,11 @@ public partial class LeftPanel : UserControl
     private void CreateHTML_Click(object sender, RoutedEventArgs e)
     {
         XHtmlConverter.ConvertToXHtml(ViewModel.GetAllPeople().ToList(), "converted.html");
+        MessageBox.Show(
+            "HTML file created successfully.",
+            "Success",
+            MessageBoxButton.OK,
+            MessageBoxImage.Information
+        );
     }
 }

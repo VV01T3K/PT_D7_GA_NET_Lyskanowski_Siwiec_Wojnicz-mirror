@@ -210,7 +210,7 @@ public partial class CreatePersonDialog : Window
         }
         XmlDocument doc = new XmlDocument();
         doc.LoadXml(xml);
-        var unique = doc.SelectNodes("//Person")
+        var unique = doc.SelectNodes("//Person")!
             .OfType<XmlElement>()
             .DistinctBy(element => element.GetElementsByTagName("Age")[0]!.InnerText)
             .ToList();

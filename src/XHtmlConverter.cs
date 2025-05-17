@@ -4,7 +4,7 @@ using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.PersonNamespace;
 
 namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz;
 
-class XHtmlConverter
+static class XHtmlConverter
 {
     public static void ConvertToXHtml(List<Person> people, String outputFile)
     {
