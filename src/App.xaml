@@ -3,9 +3,29 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="clr-namespace:PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz"
+    xmlns:person="clr-namespace:PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.PersonNamespace"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib"
     xmlns:viewModel="clr-namespace:PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.ViewModel"
     StartupUri="/src/UI/MainWindow.xaml">
     <Application.Resources>
         <viewModel:MainViewModel x:Key="MainViewModel" />
+
+        <ObjectDataProvider
+            x:Key="GenderEnum"
+            MethodName="GetValues"
+            ObjectType="{x:Type sys:Enum}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="person:Person+Gender" />
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+
+        <ObjectDataProvider
+            x:Key="LanguageEnum"
+            MethodName="GetValues"
+            ObjectType="{x:Type sys:Enum}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="person:LanguageProficiency+Language" />
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
     </Application.Resources>
 </Application>

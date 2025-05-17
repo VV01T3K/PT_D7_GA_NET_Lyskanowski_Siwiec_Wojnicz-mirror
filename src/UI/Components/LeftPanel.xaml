@@ -23,7 +23,7 @@
         <TreeView
             x:Name="PersonTreeView"
             Grid.Row="1"
-            ItemsSource="{Binding RootPeople}"
+            ItemsSource="{Binding RootPeople, UpdateSourceTrigger=PropertyChanged}"
             SelectedItemChanged="PersonTreeView_SelectedPersonChanged">
             <TreeView.ContextMenu>
                 <ContextMenu>
@@ -34,8 +34,8 @@
                 </ContextMenu>
             </TreeView.ContextMenu>
             <TreeView.ItemTemplate>
-                <HierarchicalDataTemplate ItemsSource="{Binding Subordinates}">
-                    <TextBlock Tag="{Binding}" Text="{Binding FullName}">
+                <HierarchicalDataTemplate ItemsSource="{Binding Subordinates, UpdateSourceTrigger=PropertyChanged}">
+                    <TextBlock Tag="{Binding}" Text="{Binding FullName, UpdateSourceTrigger=PropertyChanged}">
                         <TextBlock.ContextMenu>
                             <ContextMenu>
                                 <MenuItem Click="SerializePerson_Click" Header="Serialize" />
