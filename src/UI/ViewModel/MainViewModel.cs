@@ -53,13 +53,14 @@ internal class MainViewModel : ViewModelBase
         }
     }
 
-    public void CreatePerson()
+    public void AddPerson(Person person)
     {
         if (SelectedPerson == null)
-            return;
-        Person newPerson = Person.Generate();
-        SelectedPerson.Subordinates.Add(newPerson);
-        SelectedPerson = newPerson;
+            RootPeople.Add(person);
+        else
+            SelectedPerson.Subordinates.Add(person);
+
+        SelectedPerson = person;
         UpdateViewRootPeople();
     }
 

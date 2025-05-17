@@ -93,74 +93,24 @@ public partial class CreatePersonDialog : Window
 
     private void CreateButton_Click(object sender, RoutedEventArgs e)
     {
-        // ------ Validation ------
-        var errors = new StringBuilder();
-        if (string.IsNullOrWhiteSpace(FirstNameTextBox.Text))
-            errors.AppendLine("First name is required.");
-        else if (FirstNameTextBox.Text.Any(char.IsDigit))
-            errors.AppendLine("First name should not contain numbers.");
-        if (string.IsNullOrWhiteSpace(LastNameTextBox.Text))
-            errors.AppendLine("Last name is required.");
-        else if (LastNameTextBox.Text.Any(char.IsDigit))
-            errors.AppendLine("Last name should not contain numbers.");
-        if (!int.TryParse(AgeTextBox.Text, out int age) || age <= 0)
-            errors.AppendLine("Age must be a positive integer.");
-        if (GenderComboBox.SelectedItem == null)
-            errors.AppendLine("Gender must be selected.");
-        if (string.IsNullOrWhiteSpace(PhoneNumberTextBox.Text))
-            errors.AppendLine("Phone number is required.");
-        else if (!Regex.IsMatch(PhoneNumberTextBox.Text, @"^\d{3}\s\d{3}\s\d{3}$"))
-            errors.AppendLine("Phone number must be in format: ### ### ###");
-        if (string.IsNullOrWhiteSpace(JobTitleTextBox.Text))
-            errors.AppendLine("Job title is required.");
+        Person? newPerson = PersonFormValidator.ValidateWindowed(
+            new PersonForm()
+                .fillFirstName(FirstNameTextBox.Text)
+                .fillLastName(LastNameTextBox.Text)
+                .fillAge(AgeTextBox.Text)
+                .fillPhoneNumber(PhoneNumberTextBox.Text)
+                .fillJobTitle(JobTitleTextBox.Text)
+                .fillPersonGender(GenderComboBox.SelectedItem)
+                .fillLanguage(LanguageComboBox.SelectedItem, ProficiencyLevelText.Text)
+        );
 
-        if (errors.Length > 0)
-        {
-            MessageBox.Show(
-                errors.ToString(),
-                "Validation Error",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning
-            );
+        if (newPerson == null)
             return;
-        }
-        // ------------------------
 
-        try
-        {
-            Person newPerson = new Person(
-                FirstNameTextBox.Text,
-                LastNameTextBox.Text,
-                age,
-                (Person.Gender)GenderComboBox.SelectedItem!,
-                PhoneNumberTextBox.Text,
-                JobTitleTextBox.Text,
-                new LanguageProficiency(
-                    (LanguageProficiency.Language)LanguageComboBox.SelectedItem!,
-                    (int)Math.Round(ProficiencySlider.Value)
-                )
-            );
+        ViewModel.AddPerson(newPerson);
 
-            if (ViewModel.SelectedPerson != null)
-                ViewModel.SelectedPerson.Subordinates.Add(newPerson);
-            else
-                ViewModel.RootPeople.Add(newPerson);
-
-            ViewModel.SelectedPerson = newPerson;
-            ViewModel.UpdateViewRootPeople();
-
-            DialogResult = true;
-            Close();
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(
-                $"Error creating person: {ex.Message}",
-                "Error",
-                MessageBoxButton.OK,
-                MessageBoxImage.Error
-            );
-        }
+        DialogResult = true;
+        Close();
     }
 
     private void ClearButton_Click(object sender, RoutedEventArgs e)
@@ -183,6 +133,16 @@ public partial class CreatePersonDialog : Window
     private void CreateWithXml_Click(object sender, RoutedEventArgs e)
     {
         String xml = XMLTextBox.Text;
+        if (string.IsNullOrWhiteSpace(xml))
+        {
+            MessageBox.Show(
+                "XML cannot be empty.",
+                "Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error
+            );
+            return;
+        }
         var deserializer = new XmlSerializer(typeof(Person));
         using (StringReader reader = new StringReader(xml))
         {
