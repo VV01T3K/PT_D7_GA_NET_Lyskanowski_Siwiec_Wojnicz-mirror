@@ -6,9 +6,21 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.ViewModel;
 internal class MainViewModel : ViewModelBase
 {
     public ObservableCollection<Person> RootPeople { get; set; } = new();
+    private ObservableCollection<Person>? _viewRootPeople;
+    public ObservableCollection<Person> ViewRootPeople
+    {
+        get => _viewRootPeople!;
+        set
+        {
+            _viewRootPeople = value;
+            OnPropertyChanged();
+        }
+    }
 
     public MainViewModel()
     {
+        ViewRootPeople = RootPeople;
+
         RootPeople.Add(Person.Generate(false));
         RootPeople.Add(Person.Generate(false));
         RootPeople.Add(Person.Generate(false));

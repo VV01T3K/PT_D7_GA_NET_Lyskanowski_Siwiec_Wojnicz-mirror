@@ -1,0 +1,85 @@
+﻿<UserControl
+    x:Class="PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.PersonGrid"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DesignHeight="450"
+    d:DesignWidth="800"
+    mc:Ignorable="d">
+    <DockPanel>
+        <ToolBar DockPanel.Dock="Top">
+            <Label
+                Width="80"
+                Height="25"
+                Margin="0"
+                VerticalAlignment="Top"
+                Content="Search for:" />
+            <TextBox
+                Name="SearchTextBox"
+                Width="120"
+                Margin="0,2,0,1" />
+            <Label
+                Height="25"
+                VerticalAlignment="Top"
+                Content="Search in:" />
+            <ComboBox
+                Name="SearchComboBox"
+                Width="120"
+                Height="25"
+                Margin="0"
+                VerticalAlignment="Top" />
+            <Button
+                Width="75"
+                Height="25"
+                VerticalAlignment="Top"
+                Click="SearchButton_Click"
+                Content="Search" />
+            <Button
+                Width="75"
+                Height="25"
+                VerticalAlignment="Top"
+                Click="ResetButton_Click"
+                Content="Reset" />
+        </ToolBar>
+        <DataGrid AutoGenerateColumns="False" ItemsSource="{Binding ViewRootPeople, UpdateSourceTrigger=PropertyChanged}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Binding="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}" Header="FirstName" />
+                <DataGridTextColumn Binding="{Binding LastName, UpdateSourceTrigger=PropertyChanged}" Header="LastName" />
+                <DataGridTextColumn Binding="{Binding Age, UpdateSourceTrigger=PropertyChanged}" Header="Age" />
+                <DataGridTextColumn Binding="{Binding PhoneNumber, UpdateSourceTrigger=PropertyChanged}" Header="PhoneNumber" />
+                <DataGridTextColumn Binding="{Binding JobTitle, UpdateSourceTrigger=PropertyChanged}" Header="JobTitle" />
+                <DataGridComboBoxColumn
+                    Header="Gender"
+                    ItemsSource="{Binding Source={StaticResource GenderEnum}}"
+                    SelectedItemBinding="{Binding PersonGender, UpdateSourceTrigger=PropertyChanged}" />
+                <DataGridTemplateColumn x:Name="LanguageProficiencyColumn" Header="LanguageProficiency">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <ComboBox ItemsSource="{Binding Source={StaticResource LanguageEnum}}" SelectedItem="{Binding LanguageProficiency.LanguageName, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBox Text="{Binding LanguageProficiency.ProficiencyLevel, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <!-- <DataGridTemplateColumn x:Name="ActionsColumn" Header="Actions">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button
+                                Width="75"
+                                Height="25"
+                                Margin="0,0,5,0"
+                                Command="{Binding DeletePerson}"
+                                CommandParameter="{Binding}"
+                                Content="Delete" />
+
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>-->
+
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>

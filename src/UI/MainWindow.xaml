@@ -37,66 +37,7 @@
             </TabItem>
 
             <TabItem Header="Tab 2">
-                <DockPanel>
-                    <ToolBar DockPanel.Dock="Top">
-                        <Label
-                            Width="80"
-                            Height="25"
-                            Margin="0"
-                            VerticalAlignment="Top"
-                            Content="Search for:" />
-                        <TextBox
-                            Name="SearchTextBox"
-                            Width="120"
-                            Margin="0,2,0,1" />
-                        <!-- <Label
-                            Height="25"
-                            VerticalAlignment="Top"
-                            Content="Search in:" />
-                        <ComboBox
-                            Name="ComboBox"
-                            Width="120"
-                            Height="25"
-                            Margin="0"
-                            VerticalAlignment="Top" />
-                        <Button
-                            Width="75"
-                            Height="25"
-                            VerticalAlignment="Top"
-                            Click="Search_Button"
-                            Content="Search" />
-                        <Button
-                            Width="75"
-                            Height="25"
-                            VerticalAlignment="top"
-                            Click="Reset_Button"
-                            Content="Reset" />-->
-                    </ToolBar>
-                    <DataGrid AutoGenerateColumns="False" ItemsSource="{Binding RootPeople, UpdateSourceTrigger=PropertyChanged}">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Binding="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}" Header="FirstName" />
-                            <DataGridTextColumn Binding="{Binding LastName, UpdateSourceTrigger=PropertyChanged}" Header="LastName" />
-                            <DataGridTextColumn Binding="{Binding Age, UpdateSourceTrigger=PropertyChanged}" Header="Age" />
-                            <DataGridTextColumn Binding="{Binding PhoneNumber, UpdateSourceTrigger=PropertyChanged}" Header="PhoneNumber" />
-                            <DataGridTextColumn Binding="{Binding JobTitle, UpdateSourceTrigger=PropertyChanged}" Header="JobTitle" />
-                            <DataGridComboBoxColumn
-                                Header="Gender"
-                                ItemsSource="{Binding Source={StaticResource GenderEnum}}"
-                                SelectedItemBinding="{Binding PersonGender, UpdateSourceTrigger=PropertyChanged}" />
-                            <DataGridTemplateColumn Header="LanguageProficiency">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <StackPanel>
-                                            <ComboBox ItemsSource="{Binding Source={StaticResource LanguageEnum}}" SelectedItem="{Binding LanguageProficiency.LanguageName, UpdateSourceTrigger=PropertyChanged}" />
-                                            <TextBox Text="{Binding LanguageProficiency.ProficiencyLevel, UpdateSourceTrigger=PropertyChanged}" />
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </DockPanel>
+                <ui:PersonGrid />
             </TabItem>
 
         </TabControl>
