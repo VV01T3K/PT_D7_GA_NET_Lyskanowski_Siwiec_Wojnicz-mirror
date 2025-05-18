@@ -1,11 +1,14 @@
-﻿using System.Windows;
+using System.Windows;
 using FluentValidation;
+using FluentValidation.Internal;
 
 namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.PersonNamespace;
 
-public class PersonFormValidator : AbstractValidator<PersonForm>
+public class PersonValidator : AbstractValidator<Person>
 {
-    public PersonFormValidator()
+    public static PersonValidator Instance { get; } = new PersonValidator();
+
+    public PersonValidator()
     {
         RuleFor(person => person.FirstName)
             .NotNull()
@@ -28,6 +31,8 @@ public class PersonFormValidator : AbstractValidator<PersonForm>
         RuleFor(person => person.Age)
             .NotNull()
             .WithMessage("Age is required.")
+            .Must(age => int.TryParse(age.ToString(), out _))
+            .WithMessage("Age must be a numeric value.")
             .GreaterThan(0)
             .WithMessage("Age must be a positive integer.")
             .InclusiveBetween(0, 120)
@@ -47,12 +52,12 @@ public class PersonFormValidator : AbstractValidator<PersonForm>
 
         RuleFor(person => person.JobTitle).NotEmpty().WithMessage("Job title is required.");
 
-        RuleFor(person => person.LanguageName)
+        RuleFor(person => person.LanguageProficiency.LanguageName)
             .NotNull()
             .IsInEnum()
             .WithMessage("Language name is required.");
 
-        RuleFor(person => person.ProficiencyLevel)
+        RuleFor(person => person.LanguageProficiency.ProficiencyLevel)
             .NotNull()
             .WithMessage("Proficiency level is required.")
             .InclusiveBetween(1, 10)
@@ -61,9 +66,39 @@ public class PersonFormValidator : AbstractValidator<PersonForm>
             .WithMessage("Proficiency level must be an integer.");
     }
 
-    public static Person? ValidateWindowed(PersonForm personForm)
+    public static bool ValidateProperty(
+        object? propertyValue,
+        string propertyName,
+        out string errorMessage
+    )
     {
-        var result = new PersonFormValidator().Validate(personForm);
+        var validator = Instance;
+        var person = new Person();
+
+        typeof(Person).GetProperty(propertyName)?.SetValue(person, propertyValue);
+
+        var validationResult = validator.Validate(
+            person,
+            selector => selector.IncludeProperties(propertyName)
+        );
+
+        if (validationResult.IsValid)
+        {
+            errorMessage = string.Empty;
+            return true;
+        }
+
+        errorMessage = string.Join(
+            Environment.NewLine,
+            validationResult.Errors.Select(e => e.ErrorMessage)
+        );
+
+        return false;
+    }
+
+    public static Person? ValidateWindowed(Person person)
+    {
+        var result = new PersonValidator().Validate(person);
 
         if (!result.IsValid)
         {
@@ -81,6 +116,6 @@ public class PersonFormValidator : AbstractValidator<PersonForm>
             return null;
         }
 
-        return personForm.GetPerson();
+        return person;
     }
 }

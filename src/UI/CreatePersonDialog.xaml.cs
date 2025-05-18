@@ -1,8 +1,5 @@
-﻿using System.IO;
-using System.Text;
-using System.Text.RegularExpressions;
+using System.IO;
 using System.Windows;
-using System.Windows.Controls; // Added for TextBox
 using System.Xml;
 using System.Xml.Serialization;
 using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.PersonNamespace;
@@ -15,36 +12,31 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI;
 /// </summary>
 public partial class CreatePersonDialog : Window
 {
-    private MainViewModel ViewModel = null!;
-    private readonly TextBox[] textFields;
+    private MainViewModel MainViewModel = null!;
+
+    private CreatePersonDialogViewModel FormContext = new();
 
     public CreatePersonDialog()
     {
         InitializeComponent();
 
+        DataContext = FormContext;
+
         GenderComboBox.ItemsSource = Enum.GetValues(typeof(Person.Gender));
         LanguageComboBox.ItemsSource = Enum.GetValues(typeof(LanguageProficiency.Language));
         LanguageComboBox.SelectedIndex = 0;
+        GenderComboBox.SelectedIndex = 0;
 
         ProficiencySlider.ValueChanged += (s, e) =>
         {
             if (ProficiencyLevelText != null)
                 ProficiencyLevelText.Text = Math.Round(e.NewValue).ToString();
         };
-
-        textFields = new TextBox[]
-        {
-            FirstNameTextBox,
-            LastNameTextBox,
-            AgeTextBox,
-            PhoneNumberTextBox,
-            JobTitleTextBox,
-        };
     }
 
     internal CreatePersonDialog SetViewModel(MainViewModel viewModel)
     {
-        ViewModel = viewModel;
+        MainViewModel = viewModel;
         return this;
     }
 
@@ -56,7 +48,7 @@ public partial class CreatePersonDialog : Window
 
     internal CreatePersonDialog ShowDialogWindow()
     {
-        ParentPersonText.Text = ViewModel.SelectedPerson?.FullName ?? "(No parent)";
+        ParentPersonText.Text = MainViewModel.SelectedPerson?.FullName ?? "(No parent)";
         ShowDialog();
         return this;
     }
@@ -65,60 +57,38 @@ public partial class CreatePersonDialog : Window
     {
         if (UseRandomValues.IsChecked ?? false)
         {
-            var randomPerson = Person.Generate();
-            FirstNameTextBox.Text = randomPerson.FirstName;
-            LastNameTextBox.Text = randomPerson.LastName;
-            AgeTextBox.Text = randomPerson.Age.ToString();
-            PhoneNumberTextBox.Text = randomPerson.PhoneNumber;
-            JobTitleTextBox.Text = randomPerson.JobTitle;
-            GenderComboBox.SelectedItem = randomPerson.PersonGender;
-            LanguageComboBox.SelectedItem = randomPerson.LanguageProficiency.LanguageName;
-            ProficiencySlider.Value = randomPerson.LanguageProficiency.ProficiencyLevel;
-
-            GenderComboBox.IsEnabled = false;
-            LanguageComboBox.IsEnabled = false;
-            ProficiencySlider.IsEnabled = false;
-            foreach (var field in textFields)
-                field.IsEnabled = false;
+            FormContext.FormPerson = new PersonViewModel(Person.Generate());
+            FormContext.IsEnabled = false;
         }
         else
-        {
-            GenderComboBox.IsEnabled = true;
-            LanguageComboBox.IsEnabled = true;
-            ProficiencySlider.IsEnabled = true;
-            foreach (var field in textFields)
-                field.IsEnabled = true;
-        }
+            FormContext.IsEnabled = true;
     }
 
     private void CreateButton_Click(object sender, RoutedEventArgs e)
     {
-        Person? newPerson = PersonFormValidator.ValidateWindowed(
-            new PersonForm()
-                .fillFirstName(FirstNameTextBox.Text)
-                .fillLastName(LastNameTextBox.Text)
-                .fillAge(AgeTextBox.Text)
-                .fillPhoneNumber(PhoneNumberTextBox.Text)
-                .fillJobTitle(JobTitleTextBox.Text)
-                .fillPersonGender(GenderComboBox.SelectedItem)
-                .fillLanguage(LanguageComboBox.SelectedItem, ProficiencyLevelText.Text)
-        );
+        var errors = FormContext.FormPerson.Error;
 
-        if (newPerson == null)
+        if (!string.IsNullOrEmpty(errors))
+        {
+            MessageBox.Show(
+                errors,
+                "Validation Errors",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error
+            );
             return;
+        }
 
-        ViewModel.AddPerson(newPerson);
-
+        MainViewModel.AddPerson(FormContext.FormPerson.PersonObject);
         DialogResult = true;
         Close();
     }
 
     private void ClearButton_Click(object sender, RoutedEventArgs e)
     {
-        foreach (var field in textFields)
-            field.Clear();
+        FormContext.FormPerson = new PersonViewModel();
 
-        GenderComboBox.SelectedItem = null;
+        GenderComboBox.SelectedItem = 0;
         LanguageComboBox.SelectedIndex = 0;
         ProficiencySlider.Value = 5;
         UseRandomValues.IsChecked = false;
@@ -132,7 +102,7 @@ public partial class CreatePersonDialog : Window
 
     private void CreateWithXml_Click(object sender, RoutedEventArgs e)
     {
-        String xml = XMLTextBox.Text;
+        string xml = XMLTextBox.Text.Trim();
         if (string.IsNullOrWhiteSpace(xml))
         {
             MessageBox.Show(
@@ -143,42 +113,80 @@ public partial class CreatePersonDialog : Window
             );
             return;
         }
+
         var deserializer = new XmlSerializer(typeof(Person));
-        using (StringReader reader = new StringReader(xml))
+
+        try
         {
+            XmlDocument doc = new XmlDocument();
             try
             {
-                Person newPerson = (Person)deserializer.Deserialize(reader)!;
-                if (ViewModel.SelectedPerson != null)
-                    ViewModel.SelectedPerson.Subordinates.Add(newPerson);
-                else
-                    ViewModel.RootPeople.Add(newPerson);
-
-                ViewModel.SelectedPerson = newPerson;
-
-                DialogResult = true;
-                Close();
+                doc.LoadXml(xml);
             }
-            catch (Exception ex)
+            catch
             {
-                MessageBox.Show(
-                    $"Error creating person: {ex.Message}",
-                    "Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error
-                );
+                try
+                {
+                    doc.LoadXml($"<Root>{xml}</Root>");
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(
+                        $"Invalid XML format: {ex.Message}",
+                        "Error",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error
+                    );
+                    return;
+                }
             }
+
+            var personElements = doc.SelectNodes("//Person");
+            if (personElements == null || personElements.Count == 0)
+            {
+                try
+                {
+                    using (StringReader reader = new StringReader(xml))
+                    {
+                        Person newPerson = (Person)deserializer.Deserialize(reader)!;
+                        MainViewModel.AddPerson(newPerson);
+
+                        DialogResult = true;
+                        Close();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(
+                        $"No valid Person elements found in XML: {ex.Message}",
+                        "Error",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error
+                    );
+                }
+                return;
+            }
+
+            foreach (XmlElement element in personElements)
+            {
+                using (StringReader reader = new StringReader(element.OuterXml))
+                {
+                    Person newPerson = (Person)deserializer.Deserialize(reader)!;
+                    MainViewModel.AddPerson(newPerson);
+                }
+            }
+
+            DialogResult = true;
+            Close();
         }
-        XmlDocument doc = new XmlDocument();
-        doc.LoadXml(xml);
-        var unique = doc.SelectNodes("//Person")!
-            .OfType<XmlElement>()
-            .DistinctBy(element => element.GetElementsByTagName("Age")[0]!.InnerText)
-            .ToList();
-        foreach (var element in unique)
+        catch (Exception ex)
         {
-            var newPerson = (Person)deserializer.Deserialize(new StringReader(element.OuterXml))!;
-            Console.WriteLine(newPerson);
+            MessageBox.Show(
+                $"Error creating person from XML: {ex.Message}",
+                "Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error
+            );
         }
     }
 }

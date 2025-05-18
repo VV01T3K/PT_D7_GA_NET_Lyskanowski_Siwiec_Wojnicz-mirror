@@ -24,7 +24,7 @@ public partial class LeftPanel : UserControl
     private void PersonTreeView_SelectedPersonChanged(
         object sender,
         RoutedPropertyChangedEventArgs<object> e
-    ) => ViewModel.SelectedPerson = e.NewValue as Person;
+    ) => ViewModel.SelectedPerson = e.NewValue as PersonViewModel;
 
     private void CreateMenuPerson_Click(object sender, RoutedEventArgs e) =>
         new CreatePersonDialog()
@@ -83,7 +83,7 @@ public partial class LeftPanel : UserControl
         var serializer = new XmlSerializer(typeof(Person));
         using (var writer = new StringWriter())
         {
-            serializer.Serialize(writer, selectedPerson);
+            serializer.Serialize(writer, selectedPerson.PersonObject);
             Console.Write(writer.ToString());
         }
     }
@@ -92,11 +92,11 @@ public partial class LeftPanel : UserControl
         ViewModel.DeletePerson();
 
     private void TextBlock_ContextMenuOpening(object sender, ContextMenuEventArgs e) =>
-        ViewModel.SelectedPerson = (sender as TextBlock)?.Tag as Person;
+        ViewModel.SelectedPerson = (sender as TextBlock)?.Tag as PersonViewModel;
 
     private void CreateHTML_Click(object sender, RoutedEventArgs e)
     {
-        XHtmlConverter.ConvertToXHtml(ViewModel.GetAllPeople().ToList(), "converted.html");
+        XHtmlConverter.ConvertToXHtml(ViewModel.GetAllPeople(), "converted.html");
         MessageBox.Show(
             "HTML file created successfully.",
             "Success",

@@ -20,57 +20,17 @@ public partial class PersonGrid : UserControl
         InitializeComponent();
 
         if (
-            LanguageProficiencyColumn is DataGridTemplateColumn
+            LanguageProficiencyColumn != null
             && typeof(LanguageProficiency).GetInterface("IComparable") != null
         )
         {
             LanguageProficiencyColumn.SortMemberPath = "LanguageProficiency";
         }
-
-        var propertyNames = typeof(Person)
-            .GetProperties()
-            .Select(p =>
-            {
-                var name = p.Name;
-                if (name == "ID" || name == "Subordinates")
-                    return null;
-
-                if (p.PropertyType.GetInterface("IComparable") == null)
-                    return null;
-
-                return name;
-            })
-            .Where(name => name != null)
-            .ToList();
-
-        SearchComboBox.ItemsSource = propertyNames;
-
-        if (propertyNames.Any())
-            SearchComboBox.SelectedItem = propertyNames[0];
-    }
-
-    public void SearchButton_Click(object sender, RoutedEventArgs e)
-    {
-        var searched = ViewModel.ViewRootPeople.Where(p =>
-            p.GetType()
-                .GetProperty(SearchComboBox.SelectedItem?.ToString() ?? string.Empty)
-                ?.GetValue(p)
-                ?.ToString()
-                ?.Contains(SearchTextBox.Text) ?? false
-        );
-
-        ViewModel.ViewRootPeople = new ObservableCollection<Person>(searched);
-    }
-
-    public void ResetButton_Click(object sender, RoutedEventArgs e)
-    {
-        SearchTextBox.Text = string.Empty;
-        ViewModel.UpdateViewRootPeople();
     }
 
     public void DeleteButton_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is Button button && button.DataContext is Person person)
+        if (sender is Button button && button.DataContext is PersonViewModel person)
         {
             ViewModel.SelectedPerson = person;
             ViewModel.DeletePerson();
@@ -79,7 +39,7 @@ public partial class PersonGrid : UserControl
 
     private void DataGrid_AddingNewItem(object sender, AddingNewItemEventArgs e)
     {
-        var newPerson = new Person();
+        var newPerson = new PersonViewModel();
         e.NewItem = newPerson;
         ViewModel.RootPeople.Add(newPerson);
     }
@@ -89,7 +49,6 @@ public partial class PersonGrid : UserControl
         if (e.EditAction == DataGridEditAction.Commit)
         {
             ViewModel.OnPropertyChangedRootPeople();
-            Console.WriteLine("Row edit ended");
         }
     }
 }
