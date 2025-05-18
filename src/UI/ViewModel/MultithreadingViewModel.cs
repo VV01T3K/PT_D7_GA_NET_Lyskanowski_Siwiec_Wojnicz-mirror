@@ -2,7 +2,6 @@ using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
-using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI;
 using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.Common;
 
 namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.ViewModel;
@@ -34,14 +33,18 @@ public class MultithreadingViewModel : ViewModelBase
         {
             _isRunning = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(CanStart));
+            OnPropertyChanged(nameof(CanReset));
             (StartCommand as RelayCommand)?.RaiseCanExecuteChanged();
             (ResetCommand as RelayCommand)?.RaiseCanExecuteChanged();
         }
     }
 
+    public bool CanStart => !IsRunning;
+    public bool CanReset => !IsRunning;
+
     public MultithreadingViewModel()
     {
-        // Initialize progress bars
         for (int i = 0; i < 4; i++)
         {
             ProgressBars.Add(
@@ -54,45 +57,63 @@ public class MultithreadingViewModel : ViewModelBase
             );
         }
 
-        // Initialize timer
         _timer = new DispatcherTimer();
         _timer.Interval = TimeSpan.FromMilliseconds(50);
         _timer.Tick += Timer_Tick!;
 
-        // Initialize commands
-        StartCommand = new RelayCommand(param => StartSimulation(), param => !IsRunning);
-
+        StartCommand = new RelayCommand(param => StartSimulation(param!), param => !IsRunning);
         ResetCommand = new RelayCommand(param => ResetSimulation(), param => !IsRunning);
     }
 
     private void Timer_Tick(object sender, EventArgs e)
     {
+        bool allCompleted = true;
+
         for (int i = 0; i < ProgressBars.Count; i++)
         {
-            double increment = _random.Next(1, 5);
-            ProgressBars[i].Value = Math.Min(
-                ProgressBars[i].Value + increment,
-                ProgressBars[i].Maximum
-            );
+            if (ProgressBars[i].IsActive)
+            {
+                double increment = _random.Next(1, 5);
+                ProgressBars[i].Value = Math.Min(
+                    ProgressBars[i].Value + increment,
+                    ProgressBars[i].Maximum
+                );
+
+                if (ProgressBars[i].Value < ProgressBars[i].Maximum)
+                {
+                    allCompleted = false;
+                }
+            }
         }
 
-        bool allCompleted = ProgressBars.All(pb => pb.Value >= pb.Maximum);
         if (allCompleted)
         {
             _timer.Stop();
             IsRunning = false;
-            MessageBox.Show("All tasks completed!");
+            MessageBox.Show("All active tasks completed!");
         }
     }
 
-    public void StartSimulation()
+    public void StartSimulation(object param)
     {
-        foreach (var progressBar in ProgressBars)
-        {
-            progressBar.Value = 0;
-        }
+        string parameter = (param as string)!;
 
         IsRunning = true;
+
+        if (parameter == "All")
+        {
+            foreach (var progressBar in ProgressBars)
+            {
+                progressBar.Value = 0;
+                progressBar.IsActive = true;
+            }
+        }
+        else if (int.TryParse(parameter, out int index) && index >= 0 && index < ProgressBars.Count)
+        {
+            ProgressBars[index].Value = 0;
+            ProgressBars[index].IsActive = true;
+        }
+
         _timer.Start();
     }
 
@@ -104,6 +125,7 @@ public class MultithreadingViewModel : ViewModelBase
         foreach (var progressBar in ProgressBars)
         {
             progressBar.Value = 0;
+            progressBar.IsActive = false;
         }
     }
 }
@@ -113,6 +135,7 @@ public class ProgressBarViewModel : ViewModelBase
     private double _value;
     private double _maximum;
     private double _minimum;
+    private bool _isActive;
 
     public double Value
     {
@@ -140,6 +163,16 @@ public class ProgressBarViewModel : ViewModelBase
         set
         {
             _minimum = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool IsActive
+    {
+        get => _isActive;
+        set
+        {
+            _isActive = value;
             OnPropertyChanged();
         }
     }

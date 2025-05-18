@@ -5,7 +5,6 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:components="clr-namespace:PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.Components"
     d:DesignHeight="500"
     d:DesignWidth="800"
     mc:Ignorable="d">
@@ -22,37 +21,94 @@
             HorizontalAlignment="Center"
             FontSize="20"
             FontWeight="Bold"
-            Text="Multithreading Implementation Comparison" />        <Grid Grid.Row="1">
+            Text="Multithreading Implementation Comparison" />
+        <Grid Grid.Row="1">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
 
-            <!-- Task Implementation -->
-            <components:ProgressBarControl 
-                Grid.Row="0" 
-                DataContext="{Binding ProgressBars[0]}" 
-                Margin="0,5" />
+            <!--  Task Implementation  -->
+            <local:ProgressBarControl
+                Grid.Row="0"
+                Grid.Column="0"
+                Margin="0,5"
+                DataContext="{Binding ProgressBars[0]}"
+                Label="Progres0" />
 
-            <!-- Delegate Implementation -->
-            <components:ProgressBarControl 
-                Grid.Row="1" 
-                DataContext="{Binding ProgressBars[1]}" 
-                Margin="0,5" />
+            <Button
+                Grid.Row="0"
+                Grid.Column="1"
+                Width="80"
+                Height="30"
+                Margin="10,0,0,0"
+                Command="{Binding StartCommand}"
+                CommandParameter="0"
+                Content="Start 0"
+                IsEnabled="{Binding CanStart}" />
 
-            <!-- Async/Await Implementation -->
-            <components:ProgressBarControl 
-                Grid.Row="2" 
-                DataContext="{Binding ProgressBars[2]}" 
-                Margin="0,5" />
+            <!--  Delegate Implementation  -->
+            <local:ProgressBarControl
+                Grid.Row="1"
+                Grid.Column="0"
+                Margin="0,5"
+                DataContext="{Binding ProgressBars[1]}"
+                Label="Progres1" />
 
-            <!-- BackgroundWorker Implementation -->
-            <components:ProgressBarControl 
-                Grid.Row="3" 
-                DataContext="{Binding ProgressBars[3]}" 
-                Margin="0,5" />
+            <Button
+                Grid.Row="1"
+                Grid.Column="1"
+                Width="80"
+                Height="30"
+                Margin="10,0,0,0"
+                Command="{Binding StartCommand}"
+                CommandParameter="1"
+                Content="Start 1"
+                IsEnabled="{Binding CanStart}" />
+
+            <!--  Async/Await Implementation  -->
+            <local:ProgressBarControl
+                Grid.Row="2"
+                Grid.Column="0"
+                Margin="0,5"
+                DataContext="{Binding ProgressBars[2]}"
+                Label="Progres2" />
+
+            <Button
+                Grid.Row="2"
+                Grid.Column="1"
+                Width="80"
+                Height="30"
+                Margin="10,0,0,0"
+                Command="{Binding StartCommand}"
+                CommandParameter="2"
+                Content="Start 2"
+                IsEnabled="{Binding CanStart}" />
+
+            <!--  BackgroundWorker Implementation  -->
+            <local:ProgressBarControl
+                Grid.Row="3"
+                Grid.Column="0"
+                Margin="0,5"
+                DataContext="{Binding ProgressBars[3]}"
+                Label="Progres3" />
+
+            <Button
+                Grid.Row="3"
+                Grid.Column="1"
+                Width="80"
+                Height="30"
+                Margin="10,0,0,0"
+                Command="{Binding StartCommand}"
+                CommandParameter="3"
+                Content="Start 3"
+                IsEnabled="{Binding CanStart}" />
         </Grid>
 
         <Grid Grid.Row="2" Margin="0,20,0,0">
