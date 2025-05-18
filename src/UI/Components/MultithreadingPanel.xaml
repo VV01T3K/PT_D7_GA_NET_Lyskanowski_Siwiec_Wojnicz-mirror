@@ -5,61 +5,80 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    d:DesignHeight="450"
+    xmlns:components="clr-namespace:PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.Components"
+    d:DesignHeight="500"
     d:DesignWidth="800"
     mc:Ignorable="d">
-    <Grid>
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-            <ProgressBar
-                Width="200"
-                Height="20"
-                Margin="10"
-                IsIndeterminate="False"
-                Maximum="{Binding ProgressBars[0].Maximum}"
-                Minimum="{Binding ProgressBars[0].Minimum}"
-                Visibility="Visible"
-                Value="{Binding ProgressBars[0].Value}" />
-            <ProgressBar
-                Width="200"
-                Height="20"
-                Margin="10"
-                IsIndeterminate="False"
-                Maximum="{Binding ProgressBars[1].Maximum}"
-                Minimum="{Binding ProgressBars[1].Minimum}"
-                Visibility="Visible"
-                Value="{Binding ProgressBars[1].Value}" />
-            <ProgressBar
-                Width="200"
-                Height="20"
-                Margin="10"
-                IsIndeterminate="False"
-                Maximum="{Binding ProgressBars[2].Maximum}"
-                Minimum="{Binding ProgressBars[2].Minimum}"
-                Visibility="Visible"
-                Value="{Binding ProgressBars[2].Value}" />
-            <ProgressBar
-                Width="200"
-                Height="20"
-                Margin="10"
-                IsIndeterminate="False"
-                Maximum="{Binding ProgressBars[3].Maximum}"
-                Minimum="{Binding ProgressBars[3].Minimum}"
-                Visibility="Visible"
-                Value="{Binding ProgressBars[3].Value}" />
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock
+            Grid.Row="0"
+            Margin="0,0,0,20"
+            HorizontalAlignment="Center"
+            FontSize="20"
+            FontWeight="Bold"
+            Text="Multithreading Implementation Comparison" />        <Grid Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Task Implementation -->
+            <components:ProgressBarControl 
+                Grid.Row="0" 
+                DataContext="{Binding ProgressBars[0]}" 
+                Margin="0,5" />
+
+            <!-- Delegate Implementation -->
+            <components:ProgressBarControl 
+                Grid.Row="1" 
+                DataContext="{Binding ProgressBars[1]}" 
+                Margin="0,5" />
+
+            <!-- Async/Await Implementation -->
+            <components:ProgressBarControl 
+                Grid.Row="2" 
+                DataContext="{Binding ProgressBars[2]}" 
+                Margin="0,5" />
+
+            <!-- BackgroundWorker Implementation -->
+            <components:ProgressBarControl 
+                Grid.Row="3" 
+                DataContext="{Binding ProgressBars[3]}" 
+                Margin="0,5" />
+        </Grid>
+
+        <Grid Grid.Row="2" Margin="0,20,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
 
             <Button
-                Width="120"
-                Height="30"
-                Margin="5"
+                Grid.Column="0"
+                Width="150"
+                Height="40"
+                Margin="10,5"
                 Command="{Binding StartCommand}"
-                Content="Start Simulation" />
+                CommandParameter="All"
+                Content="Start All Operations"
+                IsEnabled="{Binding CanStart}" />
 
             <Button
-                Width="120"
-                Height="30"
-                Margin="5"
+                Grid.Column="1"
+                Width="150"
+                Height="40"
+                Margin="10,5"
                 Command="{Binding ResetCommand}"
-                Content="Reset" />
-        </StackPanel>
+                Content="Reset"
+                IsEnabled="{Binding CanReset}" />
+        </Grid>
     </Grid>
 </UserControl>
