@@ -1,10 +1,13 @@
 using System.Windows;
 using FluentValidation;
+using FluentValidation.Internal;
 
 namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.PersonNamespace;
 
 public class PersonValidator : AbstractValidator<Person>
 {
+    public static PersonValidator Instance { get; } = new PersonValidator();
+
     public PersonValidator()
     {
         RuleFor(person => person.FirstName)
@@ -28,6 +31,8 @@ public class PersonValidator : AbstractValidator<Person>
         RuleFor(person => person.Age)
             .NotNull()
             .WithMessage("Age is required.")
+            .Must(age => int.TryParse(age.ToString(), out _))
+            .WithMessage("Age must be a numeric value.")
             .GreaterThan(0)
             .WithMessage("Age must be a positive integer.")
             .InclusiveBetween(0, 120)
@@ -59,6 +64,39 @@ public class PersonValidator : AbstractValidator<Person>
             .WithMessage("Proficiency level must be between 1 and 10.")
             .Must(level => level % 1 == 0)
             .WithMessage("Proficiency level must be an integer.");
+    }
+
+    public static bool ValidateProperty(
+        object? propertyValue,
+        string propertyName,
+        out string errorMessage
+    )
+    {
+        var validator = Instance; // Use the singleton instance
+        var person = new Person();
+
+        // Set the property value on the person object using reflection
+        typeof(Person).GetProperty(propertyName)?.SetValue(person, propertyValue);
+
+        // Use a selector to validate just the specific property
+        var validationResult = validator.Validate(
+            person,
+            selector => selector.IncludeProperties(propertyName)
+        );
+
+        if (validationResult.IsValid)
+        {
+            errorMessage = string.Empty;
+            return true;
+        }
+
+        // Join all error messages for this property
+        errorMessage = string.Join(
+            Environment.NewLine,
+            validationResult.Errors.Select(e => e.ErrorMessage)
+        );
+
+        return false;
     }
 
     public static Person? ValidateWindowed(Person person)

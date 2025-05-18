@@ -64,7 +64,7 @@
             ItemsSource="{Binding FlatPeople, UpdateSourceTrigger=PropertyChanged}"
             RowEditEnding="DataGrid_RowEditEnding">
             <DataGrid.Columns>
-                <DataGridTextColumn Binding="{Binding FirstName, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True}" Header="FirstName">
+                <DataGridTextColumn Binding="{Binding FirstName, UpdateSourceTrigger=LostFocus, ValidatesOnDataErrors=True, NotifyOnValidationError=True}" Header="FirstName">
                     <DataGridTextColumn.ElementStyle>
                         <Style BasedOn="{StaticResource ErrorToolTipStyle}" TargetType="TextBlock" />
                     </DataGridTextColumn.ElementStyle>
@@ -79,7 +79,7 @@
                         </Style>
                     </DataGridTextColumn.EditingElementStyle>
                 </DataGridTextColumn>
-                <DataGridTextColumn Binding="{Binding LastName, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True}" Header="LastName">
+                <DataGridTextColumn Binding="{Binding LastName, UpdateSourceTrigger=LostFocus, ValidatesOnDataErrors=True, NotifyOnValidationError=True}" Header="LastName">
                     <DataGridTextColumn.ElementStyle>
                         <Style BasedOn="{StaticResource ErrorToolTipStyle}" TargetType="TextBlock" />
                     </DataGridTextColumn.ElementStyle>
@@ -94,7 +94,7 @@
                         </Style>
                     </DataGridTextColumn.EditingElementStyle>
                 </DataGridTextColumn>
-                <DataGridTextColumn Binding="{Binding Age, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True}" Header="Age">
+                <DataGridTextColumn Binding="{Binding AgeString, UpdateSourceTrigger=LostFocus, ValidatesOnDataErrors=True, NotifyOnValidationError=True}" Header="Age">
                     <DataGridTextColumn.ElementStyle>
                         <Style BasedOn="{StaticResource ErrorToolTipStyle}" TargetType="TextBlock" />
                     </DataGridTextColumn.ElementStyle>
@@ -109,7 +109,7 @@
                         </Style>
                     </DataGridTextColumn.EditingElementStyle>
                 </DataGridTextColumn>
-                <DataGridTextColumn Binding="{Binding PhoneNumber, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True}" Header="PhoneNumber">
+                <DataGridTextColumn Binding="{Binding PhoneNumber, UpdateSourceTrigger=LostFocus, ValidatesOnDataErrors=True, NotifyOnValidationError=True}" Header="PhoneNumber">
                     <DataGridTextColumn.ElementStyle>
                         <Style BasedOn="{StaticResource ErrorToolTipStyle}" TargetType="TextBlock" />
                     </DataGridTextColumn.ElementStyle>
@@ -124,7 +124,7 @@
                         </Style>
                     </DataGridTextColumn.EditingElementStyle>
                 </DataGridTextColumn>
-                <DataGridTextColumn Binding="{Binding JobTitle, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True}" Header="JobTitle">
+                <DataGridTextColumn Binding="{Binding JobTitle, UpdateSourceTrigger=LostFocus, ValidatesOnDataErrors=True, NotifyOnValidationError=True}" Header="JobTitle">
                     <DataGridTextColumn.ElementStyle>
                         <Style BasedOn="{StaticResource ErrorToolTipStyle}" TargetType="TextBlock" />
                     </DataGridTextColumn.ElementStyle>
@@ -142,7 +142,7 @@
                 <DataGridComboBoxColumn
                     Header="Gender"
                     ItemsSource="{Binding Source={StaticResource GenderEnum}}"
-                    SelectedItemBinding="{Binding PersonGender, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True}">
+                    SelectedItemBinding="{Binding PersonGender, UpdateSourceTrigger=LostFocus, ValidatesOnDataErrors=True, NotifyOnValidationError=True}">
                     <DataGridComboBoxColumn.ElementStyle>
                         <Style TargetType="ComboBox">
                             <Style.Triggers>
@@ -168,7 +168,7 @@
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel>
-                                <ComboBox ItemsSource="{Binding Source={StaticResource LanguageEnum}}" SelectedItem="{Binding LanguageProficiency.LanguageName, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True}" />
+                                <ComboBox ItemsSource="{Binding Source={StaticResource LanguageEnum}}" SelectedItem="{Binding LanguageProficiency.LanguageName, UpdateSourceTrigger=LostFocus, ValidatesOnDataErrors=True, NotifyOnValidationError=True}" />
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
@@ -182,7 +182,7 @@
                                         Minimum="1"
                                         TickFrequency="1"
                                         TickPlacement="BottomRight"
-                                        Value="{Binding LanguageProficiency.ProficiencyLevel, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True}" />
+                                        Value="{Binding LanguageProficiency.ProficiencyLevel, UpdateSourceTrigger=LostFocus, ValidatesOnDataErrors=True, NotifyOnValidationError=True}" />
                                     <TextBlock
                                         Grid.Column="1"
                                         MinWidth="10"
@@ -209,8 +209,9 @@
                 </DataGridTemplateColumn>
                 <DataGridTextColumn
                     Width="*"
-                    Binding="{Binding ID, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True}"
-                    Header="ID">
+                    Binding="{Binding ID, UpdateSourceTrigger=LostFocus, ValidatesOnDataErrors=True, NotifyOnValidationError=True}"
+                    Header="ID"
+                    IsReadOnly="True">
                     <DataGridTextColumn.ElementStyle>
                         <Style BasedOn="{StaticResource ErrorToolTipStyle}" TargetType="TextBlock" />
                     </DataGridTextColumn.ElementStyle>

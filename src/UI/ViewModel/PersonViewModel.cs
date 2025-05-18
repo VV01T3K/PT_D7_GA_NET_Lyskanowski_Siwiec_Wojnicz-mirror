@@ -1,5 +1,8 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using System.Windows;
+using FluentValidation;
 using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.PersonNamespace;
 
 namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.ViewModel;
@@ -42,6 +45,9 @@ public class PersonViewModel : ViewModelBase, IDataErrorInfo
         get => PersonObject.FirstName;
         set
         {
+            if (!ValidateOnPropertyChanged(value))
+                return;
+
             PersonObject.FirstName = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(FullName));
@@ -53,6 +59,8 @@ public class PersonViewModel : ViewModelBase, IDataErrorInfo
         get => PersonObject.LastName;
         set
         {
+            if (!ValidateOnPropertyChanged(value))
+                return;
             PersonObject.LastName = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(FullName));
@@ -64,11 +72,34 @@ public class PersonViewModel : ViewModelBase, IDataErrorInfo
         get => $"{FirstName} {LastName}";
     }
 
+    public string AgeString
+    {
+        get => PersonObject.Age.ToString();
+        set
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(value))
+                    return;
+
+                if (!int.TryParse(value, out var age))
+                    throw new FormatException("Invalid age format");
+
+                Age = age;
+            }
+            catch (FormatException ex)
+            {
+                MessageBox.Show(ex.Message, "Validation Error", MessageBoxButton.OK);
+            }
+        }
+    }
     public int Age
     {
         get => PersonObject.Age;
         set
         {
+            if (!ValidateOnPropertyChanged(value))
+                return;
             PersonObject.Age = value;
             OnPropertyChanged();
         }
@@ -79,6 +110,8 @@ public class PersonViewModel : ViewModelBase, IDataErrorInfo
         get => PersonObject.PersonGender;
         set
         {
+            if (!ValidateOnPropertyChanged(value))
+                return;
             PersonObject.PersonGender = value;
             OnPropertyChanged();
             PersonObject.GetType().GetProperties().ToList().ForEach(p => OnPropertyChanged(p.Name));
@@ -90,6 +123,8 @@ public class PersonViewModel : ViewModelBase, IDataErrorInfo
         get => PersonObject.PhoneNumber;
         set
         {
+            if (!ValidateOnPropertyChanged(value))
+                return;
             PersonObject.PhoneNumber = value;
             OnPropertyChanged();
         }
@@ -100,6 +135,8 @@ public class PersonViewModel : ViewModelBase, IDataErrorInfo
         get => PersonObject.JobTitle;
         set
         {
+            if (!ValidateOnPropertyChanged(value))
+                return;
             PersonObject.JobTitle = value;
             OnPropertyChanged();
         }
@@ -110,6 +147,8 @@ public class PersonViewModel : ViewModelBase, IDataErrorInfo
         get => PersonObject.LanguageProficiency;
         set
         {
+            if (!ValidateOnPropertyChanged(value))
+                return;
             PersonObject.LanguageProficiency = value;
             OnPropertyChanged();
         }
@@ -141,8 +180,7 @@ public class PersonViewModel : ViewModelBase, IDataErrorInfo
     {
         get
         {
-            var validator = new PersonValidator();
-            var result = validator.Validate(PersonObject);
+            var result = PersonValidator.Instance.Validate(PersonObject);
 
             var errors = string.Join(
                 Environment.NewLine,
@@ -182,5 +220,22 @@ public class PersonViewModel : ViewModelBase, IDataErrorInfo
     public override int GetHashCode()
     {
         return _person.GetHashCode();
+    }
+
+    private static bool ValidateOnPropertyChanged(
+        object? value,
+        [CallerMemberName] string propertyName = null!
+    )
+    {
+        string errorMessage;
+        bool isValid = PersonValidator.ValidateProperty(value, propertyName, out errorMessage);
+
+        if (!isValid)
+        {
+            MessageBox.Show(errorMessage, "Validation Error", MessageBoxButton.OK);
+            return false;
+        }
+
+        return true;
     }
 }
