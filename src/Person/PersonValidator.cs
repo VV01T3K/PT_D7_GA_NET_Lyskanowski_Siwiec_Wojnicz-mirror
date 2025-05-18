@@ -72,13 +72,11 @@ public class PersonValidator : AbstractValidator<Person>
         out string errorMessage
     )
     {
-        var validator = Instance; // Use the singleton instance
+        var validator = Instance;
         var person = new Person();
 
-        // Set the property value on the person object using reflection
         typeof(Person).GetProperty(propertyName)?.SetValue(person, propertyValue);
 
-        // Use a selector to validate just the specific property
         var validationResult = validator.Validate(
             person,
             selector => selector.IncludeProperties(propertyName)
@@ -90,7 +88,6 @@ public class PersonValidator : AbstractValidator<Person>
             return true;
         }
 
-        // Join all error messages for this property
         errorMessage = string.Join(
             Environment.NewLine,
             validationResult.Errors.Select(e => e.ErrorMessage)

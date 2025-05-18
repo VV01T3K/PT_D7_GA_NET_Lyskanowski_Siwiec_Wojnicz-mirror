@@ -232,7 +232,12 @@ public class PersonViewModel : ViewModelBase, IDataErrorInfo
 
         if (!isValid)
         {
-            MessageBox.Show(errorMessage, "Validation Error", MessageBoxButton.OK);
+            MessageBox.Show(
+                errorMessage,
+                "Validation Errors",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error
+            );
             return false;
         }
 

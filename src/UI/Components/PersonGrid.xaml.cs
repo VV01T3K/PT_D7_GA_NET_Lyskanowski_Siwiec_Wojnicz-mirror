@@ -26,46 +26,6 @@ public partial class PersonGrid : UserControl
         {
             LanguageProficiencyColumn.SortMemberPath = "LanguageProficiency";
         }
-
-        var propertyNames = typeof(Person)
-            .GetProperties()
-            .Select(p =>
-            {
-                var name = p.Name;
-                if (name == "ID" || name == "Subordinates")
-                    return null;
-
-                if (p.PropertyType.GetInterface("IComparable") == null)
-                    return null;
-
-                return name;
-            })
-            .Where(name => name != null)
-            .ToList();
-
-        SearchComboBox.ItemsSource = propertyNames;
-
-        if (propertyNames.Any())
-            SearchComboBox.SelectedItem = propertyNames[0];
-    }
-
-    public void SearchButton_Click(object sender, RoutedEventArgs e)
-    {
-        var searched = ViewModel.FlatPeople.Where(p =>
-            p.GetType()
-                .GetProperty(SearchComboBox.SelectedItem?.ToString() ?? string.Empty)
-                ?.GetValue(p)
-                ?.ToString()
-                ?.Contains(SearchTextBox.Text) ?? false
-        );
-
-        ViewModel.FlatPeople = new ObservableCollection<PersonViewModel>(searched);
-    }
-
-    public void ResetButton_Click(object sender, RoutedEventArgs e)
-    {
-        SearchTextBox.Text = string.Empty;
-        ViewModel.UpdateFlatPeople();
     }
 
     public void DeleteButton_Click(object sender, RoutedEventArgs e)

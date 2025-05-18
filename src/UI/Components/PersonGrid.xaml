@@ -5,52 +5,23 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:person="clr-namespace:PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.PersonNamespace"
+    xmlns:ui="clr-namespace:PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI"
     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d">
     <DockPanel>
-        <ToolBar DockPanel.Dock="Top">
-            <Label
-                Width="100"
-                Height="30"
-                Margin="0"
-                VerticalAlignment="Top"
-                Content="Search for:" />
-            <TextBox
-                Name="SearchTextBox"
-                Width="150"
-                Height="30"
-                Margin="0,2,0,1" />
-            <Label
-                Width="100"
-                Height="30"
-                VerticalAlignment="Top"
-                Content="Search in:" />
-            <ComboBox
-                Name="SearchComboBox"
-                Width="150"
-                Height="30"
-                Margin="0"
-                VerticalAlignment="Top" />
-            <Button
-                Width="90"
-                Height="30"
-                VerticalAlignment="Top"
-                Click="SearchButton_Click"
-                Content="Search" />
-            <Button
-                Width="90"
-                Height="30"
-                VerticalAlignment="Top"
-                Click="ResetButton_Click"
-                Content="Reset" />
-        </ToolBar>
+        <ui:SearchBar
+            x:Name="searchBar"
+            DockPanel.Dock="Top"
+            ItemType="{x:Type person:Person}"
+            ItemsSource="{Binding FlatPeople, UpdateSourceTrigger=PropertyChanged}" />
         <DataGrid
             Name="PeopleDataGrid"
             AddingNewItem="DataGrid_AddingNewItem"
             AutoGenerateColumns="False"
             CanUserAddRows="True"
-            ItemsSource="{Binding FlatPeople, UpdateSourceTrigger=PropertyChanged}"
+            ItemsSource="{Binding ElementName=searchBar, Path=CollectionView, UpdateSourceTrigger=PropertyChanged}"
             RowEditEnding="DataGrid_RowEditEnding">
 
             <DataGrid.Columns>
