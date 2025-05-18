@@ -53,11 +53,11 @@
             ItemsSource="{Binding ViewRootPeople, UpdateSourceTrigger=PropertyChanged}"
             RowEditEnding="DataGrid_RowEditEnding">
             <DataGrid.Columns>
-                <DataGridTextColumn Binding="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}" Header="FirstName" />
-                <DataGridTextColumn Binding="{Binding LastName, UpdateSourceTrigger=PropertyChanged}" Header="LastName" />
-                <DataGridTextColumn Binding="{Binding Age, UpdateSourceTrigger=PropertyChanged}" Header="Age" />
-                <DataGridTextColumn Binding="{Binding PhoneNumber, UpdateSourceTrigger=PropertyChanged}" Header="PhoneNumber" />
-                <DataGridTextColumn Binding="{Binding JobTitle, UpdateSourceTrigger=PropertyChanged}" Header="JobTitle" />
+                <DataGridTextColumn Binding="{Binding FirstName, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}" Header="FirstName" />
+                <DataGridTextColumn Binding="{Binding LastName, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}" Header="LastName" />
+                <DataGridTextColumn Binding="{Binding Age, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}" Header="Age" />
+                <DataGridTextColumn Binding="{Binding PhoneNumber, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}" Header="PhoneNumber" />
+                <DataGridTextColumn Binding="{Binding JobTitle, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}" Header="JobTitle" />
                 <DataGridComboBoxColumn
                     Header="Gender"
                     ItemsSource="{Binding Source={StaticResource GenderEnum}}"

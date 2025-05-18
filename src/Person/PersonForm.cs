@@ -38,6 +38,20 @@ public class PersonForm
     public LanguageProficiency.Language? LanguageName { get; set; }
     public int? ProficiencyLevel { get; set; }
 
+    public PersonForm(Person person)
+    {
+        this.fillFirstName(person.FirstName)
+            .fillLastName(person.LastName)
+            .fillAge(person.Age.ToString())
+            .fillPhoneNumber(person.PhoneNumber)
+            .fillJobTitle(person.JobTitle)
+            .fillPersonGender(person.PersonGender)
+            .fillLanguage(
+                person.LanguageProficiency.LanguageName,
+                person.LanguageProficiency.ProficiencyLevel.ToString()
+            );
+    }
+
     public PersonForm fillFirstName(string? firstName)
     {
         FirstName = firstName;

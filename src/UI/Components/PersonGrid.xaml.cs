@@ -89,7 +89,6 @@ public partial class PersonGrid : UserControl
         if (e.EditAction == DataGridEditAction.Commit)
         {
             ViewModel.OnPropertyChangedRootPeople();
-            Console.WriteLine("Row edit ended");
         }
     }
 }

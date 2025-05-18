@@ -64,6 +64,8 @@ public class MainViewModel : ViewModelBase
         UpdateViewRootPeople();
     }
 
+    public void AddPerson(Person person) => AddPerson(new PersonViewModel(person));
+
     public void OnPropertyChangedRootPeople() => RootPeople = new(RootPeople);
 
     public void UpdateViewRootPeople() =>
@@ -120,8 +122,8 @@ public class MainViewModel : ViewModelBase
         List<Person> allPeople = [];
         foreach (var person in RootPeople)
         {
-            allPeople.Add(person.Person);
-            allPeople.AddRange(GetAllSubordinates(person.Person));
+            allPeople.Add(person.PersonObject);
+            allPeople.AddRange(GetAllSubordinates(person.PersonObject));
         }
         return allPeople;
     }

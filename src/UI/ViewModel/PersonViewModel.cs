@@ -1,13 +1,14 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.PersonNamespace;
 
 namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.ViewModel;
 
-public class PersonViewModel : ViewModelBase
+public class PersonViewModel : ViewModelBase, IDataErrorInfo
 {
     private Person _person;
 
-    public Person Person
+    public Person PersonObject
     {
         get => _person;
         set
@@ -31,12 +32,17 @@ public class PersonViewModel : ViewModelBase
 
     public override string ToString() => _person.ToString();
 
+    public Guid ID
+    {
+        get => PersonObject.ID;
+    }
+
     public string FirstName
     {
-        get => Person.FirstName;
+        get => PersonObject.FirstName;
         set
         {
-            Person.FirstName = value;
+            PersonObject.FirstName = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(FullName));
         }
@@ -44,10 +50,10 @@ public class PersonViewModel : ViewModelBase
 
     public string LastName
     {
-        get => Person.LastName;
+        get => PersonObject.LastName;
         set
         {
-            Person.LastName = value;
+            PersonObject.LastName = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(FullName));
         }
@@ -55,55 +61,56 @@ public class PersonViewModel : ViewModelBase
 
     public string FullName
     {
-        get => $"{this.FirstName} {LastName}";
+        get => $"{FirstName} {LastName}";
     }
 
     public int Age
     {
-        get => Person.Age;
+        get => PersonObject.Age;
         set
         {
-            Person.Age = value;
+            PersonObject.Age = value;
             OnPropertyChanged();
         }
     }
 
     public Person.Gender PersonGender
     {
-        get => Person.PersonGender;
+        get => PersonObject.PersonGender;
         set
         {
-            Person.PersonGender = value;
+            PersonObject.PersonGender = value;
             OnPropertyChanged();
+            PersonObject.GetType().GetProperties().ToList().ForEach(p => OnPropertyChanged(p.Name));
         }
     }
 
     public string PhoneNumber
     {
-        get => Person.PhoneNumber;
+        get => PersonObject.PhoneNumber;
         set
         {
-            Person.PhoneNumber = value;
+            PersonObject.PhoneNumber = value;
             OnPropertyChanged();
         }
     }
 
     public string JobTitle
     {
-        get => Person.JobTitle;
+        get => PersonObject.JobTitle;
         set
         {
-            Person.JobTitle = value;
+            PersonObject.JobTitle = value;
             OnPropertyChanged();
         }
     }
 
     public LanguageProficiency LanguageProficiency
     {
-        get => Person.LanguageProficiency;
+        get => PersonObject.LanguageProficiency;
         set
         {
-            Person.LanguageProficiency = value;
+            PersonObject.LanguageProficiency = value;
             OnPropertyChanged();
         }
     }
@@ -112,21 +119,54 @@ public class PersonViewModel : ViewModelBase
 
     public void AddSubordinate(Person subordinate)
     {
-        Person.Subordinates.Add(subordinate);
+        PersonObject.Subordinates.Add(subordinate);
         Subordinates.Add(new PersonViewModel(subordinate));
         OnPropertyChanged(nameof(Subordinates));
     }
 
     public void AddSubordinate(PersonViewModel subordinate) =>
-        this.AddSubordinate(subordinate.Person);
+        this.AddSubordinate(subordinate.PersonObject);
 
     public void RemoveSubordinate(Person subordinate)
     {
-        Person.Subordinates.Remove(subordinate);
+        PersonObject.Subordinates.Remove(subordinate);
         Subordinates.Remove(new PersonViewModel(subordinate));
         OnPropertyChanged(nameof(Subordinates));
     }
 
     public void RemoveSubordinate(PersonViewModel subordinate) =>
-        this.RemoveSubordinate(subordinate.Person);
+        this.RemoveSubordinate(subordinate.PersonObject);
+
+    public string Error
+    {
+        get
+        {
+            var validator = new PersonValidator();
+            var result = validator.Validate(PersonObject);
+
+            var errors = string.Join(
+                Environment.NewLine,
+                result.Errors.Select(e => e.ErrorMessage)
+            );
+
+            return result.IsValid ? string.Empty : errors;
+        }
+    }
+
+    public string this[string propertyName]
+    {
+        get
+        {
+            var validator = new PersonValidator();
+            var result = validator.Validate(PersonObject);
+
+            if (result.IsValid || string.IsNullOrEmpty(propertyName))
+                return string.Empty;
+
+            var propertyErrors = result.Errors.Where(e => e.PropertyName == propertyName);
+            return propertyErrors.Any()
+                ? string.Join(Environment.NewLine, propertyErrors.Select(e => e.ErrorMessage))
+                : string.Empty;
+        }
+    }
 }

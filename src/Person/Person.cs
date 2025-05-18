@@ -13,7 +13,7 @@ public class Person
     }
 
     [XmlIgnore]
-    public Guid ID { get; private set; }
+    public Guid ID { get; init; }
 
     public string FirstName { get; set; }
     public string LastName { get; set; }

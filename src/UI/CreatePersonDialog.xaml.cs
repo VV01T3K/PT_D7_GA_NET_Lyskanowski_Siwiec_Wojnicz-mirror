@@ -15,36 +15,31 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI;
 /// </summary>
 public partial class CreatePersonDialog : Window
 {
-    private MainViewModel ViewModel = null!;
-    private readonly TextBox[] textFields;
+    private MainViewModel MainViewModel = null!;
+
+    private CreatePersonDialogViewModel FormContext = new();
 
     public CreatePersonDialog()
     {
         InitializeComponent();
 
+        DataContext = FormContext;
+
         GenderComboBox.ItemsSource = Enum.GetValues(typeof(Person.Gender));
         LanguageComboBox.ItemsSource = Enum.GetValues(typeof(LanguageProficiency.Language));
         LanguageComboBox.SelectedIndex = 0;
+        GenderComboBox.SelectedIndex = 0;
 
         ProficiencySlider.ValueChanged += (s, e) =>
         {
             if (ProficiencyLevelText != null)
                 ProficiencyLevelText.Text = Math.Round(e.NewValue).ToString();
         };
-
-        textFields = new TextBox[]
-        {
-            FirstNameTextBox,
-            LastNameTextBox,
-            AgeTextBox,
-            PhoneNumberTextBox,
-            JobTitleTextBox,
-        };
     }
 
     internal CreatePersonDialog SetViewModel(MainViewModel viewModel)
     {
-        ViewModel = viewModel;
+        MainViewModel = viewModel;
         return this;
     }
 
@@ -56,7 +51,7 @@ public partial class CreatePersonDialog : Window
 
     internal CreatePersonDialog ShowDialogWindow()
     {
-        ParentPersonText.Text = ViewModel.SelectedPerson?.FullName ?? "(No parent)";
+        ParentPersonText.Text = MainViewModel.SelectedPerson?.FullName ?? "(No parent)";
         ShowDialog();
         return this;
     }
@@ -65,60 +60,38 @@ public partial class CreatePersonDialog : Window
     {
         if (UseRandomValues.IsChecked ?? false)
         {
-            var randomPerson = Person.Generate();
-            FirstNameTextBox.Text = randomPerson.FirstName;
-            LastNameTextBox.Text = randomPerson.LastName;
-            AgeTextBox.Text = randomPerson.Age.ToString();
-            PhoneNumberTextBox.Text = randomPerson.PhoneNumber;
-            JobTitleTextBox.Text = randomPerson.JobTitle;
-            GenderComboBox.SelectedItem = randomPerson.PersonGender;
-            LanguageComboBox.SelectedItem = randomPerson.LanguageProficiency.LanguageName;
-            ProficiencySlider.Value = randomPerson.LanguageProficiency.ProficiencyLevel;
-
-            GenderComboBox.IsEnabled = false;
-            LanguageComboBox.IsEnabled = false;
-            ProficiencySlider.IsEnabled = false;
-            foreach (var field in textFields)
-                field.IsEnabled = false;
+            FormContext.FormPerson = new PersonViewModel(Person.Generate());
+            FormContext.IsEnabled = false;
         }
         else
-        {
-            GenderComboBox.IsEnabled = true;
-            LanguageComboBox.IsEnabled = true;
-            ProficiencySlider.IsEnabled = true;
-            foreach (var field in textFields)
-                field.IsEnabled = true;
-        }
+            FormContext.IsEnabled = true;
     }
 
     private void CreateButton_Click(object sender, RoutedEventArgs e)
     {
-        // Person? newPerson = PersonFormValidator.ValidateWindowed(
-        //     new PersonForm()
-        //         .fillFirstName(FirstNameTextBox.Text)
-        //         .fillLastName(LastNameTextBox.Text)
-        //         .fillAge(AgeTextBox.Text)
-        //         .fillPhoneNumber(PhoneNumberTextBox.Text)
-        //         .fillJobTitle(JobTitleTextBox.Text)
-        //         .fillPersonGender(GenderComboBox.SelectedItem)
-        //         .fillLanguage(LanguageComboBox.SelectedItem, ProficiencyLevelText.Text)
-        // );
+        var errors = FormContext.FormPerson.Error;
 
-        // if (newPerson == null)
-        //     return;
+        if (!string.IsNullOrEmpty(errors))
+        {
+            MessageBox.Show(
+                errors,
+                "Validation Errors",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error
+            );
+            return;
+        }
 
-        // ViewModel.AddPerson(newPerson);
-
+        MainViewModel.AddPerson(FormContext.FormPerson.PersonObject);
         DialogResult = true;
         Close();
     }
 
     private void ClearButton_Click(object sender, RoutedEventArgs e)
     {
-        foreach (var field in textFields)
-            field.Clear();
+        FormContext.FormPerson = new PersonViewModel();
 
-        GenderComboBox.SelectedItem = null;
+        GenderComboBox.SelectedItem = 0;
         LanguageComboBox.SelectedIndex = 0;
         ProficiencySlider.Value = 5;
         UseRandomValues.IsChecked = false;
