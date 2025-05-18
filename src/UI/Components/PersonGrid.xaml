@@ -8,17 +8,6 @@
     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d">
-    <UserControl.Resources>
-        <Style x:Key="ErrorToolTipStyle" TargetType="{x:Type TextBlock}">
-            <Style.Triggers>
-                <Trigger Property="Validation.HasError" Value="True">
-                    <Setter Property="ToolTip" Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)[0].ErrorContent}" />
-                    <Setter Property="Background" Value="#FFFF5050" />
-                    <Setter Property="Foreground" Value="White" />
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-    </UserControl.Resources>
     <DockPanel>
         <ToolBar DockPanel.Dock="Top">
             <Label
@@ -63,107 +52,23 @@
             CanUserAddRows="True"
             ItemsSource="{Binding FlatPeople, UpdateSourceTrigger=PropertyChanged}"
             RowEditEnding="DataGrid_RowEditEnding">
+
             <DataGrid.Columns>
-                <DataGridTextColumn Binding="{Binding FirstName, UpdateSourceTrigger=LostFocus, ValidatesOnDataErrors=True, NotifyOnValidationError=True}" Header="FirstName">
-                    <DataGridTextColumn.ElementStyle>
-                        <Style BasedOn="{StaticResource ErrorToolTipStyle}" TargetType="TextBlock" />
-                    </DataGridTextColumn.ElementStyle>
-                    <DataGridTextColumn.EditingElementStyle>
-                        <Style TargetType="TextBox">
-                            <Style.Triggers>
-                                <Trigger Property="Validation.HasError" Value="True">
-                                    <Setter Property="ToolTip" Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)[0].ErrorContent}" />
-                                    <Setter Property="Background" Value="#FFFF5050" />
-                                </Trigger>
-                            </Style.Triggers>
-                        </Style>
-                    </DataGridTextColumn.EditingElementStyle>
-                </DataGridTextColumn>
-                <DataGridTextColumn Binding="{Binding LastName, UpdateSourceTrigger=LostFocus, ValidatesOnDataErrors=True, NotifyOnValidationError=True}" Header="LastName">
-                    <DataGridTextColumn.ElementStyle>
-                        <Style BasedOn="{StaticResource ErrorToolTipStyle}" TargetType="TextBlock" />
-                    </DataGridTextColumn.ElementStyle>
-                    <DataGridTextColumn.EditingElementStyle>
-                        <Style TargetType="TextBox">
-                            <Style.Triggers>
-                                <Trigger Property="Validation.HasError" Value="True">
-                                    <Setter Property="ToolTip" Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)[0].ErrorContent}" />
-                                    <Setter Property="Background" Value="#FFFF5050" />
-                                </Trigger>
-                            </Style.Triggers>
-                        </Style>
-                    </DataGridTextColumn.EditingElementStyle>
-                </DataGridTextColumn>
-                <DataGridTextColumn Binding="{Binding AgeString, UpdateSourceTrigger=LostFocus, ValidatesOnDataErrors=True, NotifyOnValidationError=True}" Header="Age">
-                    <DataGridTextColumn.ElementStyle>
-                        <Style BasedOn="{StaticResource ErrorToolTipStyle}" TargetType="TextBlock" />
-                    </DataGridTextColumn.ElementStyle>
-                    <DataGridTextColumn.EditingElementStyle>
-                        <Style TargetType="TextBox">
-                            <Style.Triggers>
-                                <Trigger Property="Validation.HasError" Value="True">
-                                    <Setter Property="ToolTip" Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)[0].ErrorContent}" />
-                                    <Setter Property="Background" Value="#FFFF5050" />
-                                </Trigger>
-                            </Style.Triggers>
-                        </Style>
-                    </DataGridTextColumn.EditingElementStyle>
-                </DataGridTextColumn>
-                <DataGridTextColumn Binding="{Binding PhoneNumber, UpdateSourceTrigger=LostFocus, ValidatesOnDataErrors=True, NotifyOnValidationError=True}" Header="PhoneNumber">
-                    <DataGridTextColumn.ElementStyle>
-                        <Style BasedOn="{StaticResource ErrorToolTipStyle}" TargetType="TextBlock" />
-                    </DataGridTextColumn.ElementStyle>
-                    <DataGridTextColumn.EditingElementStyle>
-                        <Style TargetType="TextBox">
-                            <Style.Triggers>
-                                <Trigger Property="Validation.HasError" Value="True">
-                                    <Setter Property="ToolTip" Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)[0].ErrorContent}" />
-                                    <Setter Property="Background" Value="#FFFF5050" />
-                                </Trigger>
-                            </Style.Triggers>
-                        </Style>
-                    </DataGridTextColumn.EditingElementStyle>
-                </DataGridTextColumn>
-                <DataGridTextColumn Binding="{Binding JobTitle, UpdateSourceTrigger=LostFocus, ValidatesOnDataErrors=True, NotifyOnValidationError=True}" Header="JobTitle">
-                    <DataGridTextColumn.ElementStyle>
-                        <Style BasedOn="{StaticResource ErrorToolTipStyle}" TargetType="TextBlock" />
-                    </DataGridTextColumn.ElementStyle>
-                    <DataGridTextColumn.EditingElementStyle>
-                        <Style TargetType="TextBox">
-                            <Style.Triggers>
-                                <Trigger Property="Validation.HasError" Value="True">
-                                    <Setter Property="ToolTip" Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)[0].ErrorContent}" />
-                                    <Setter Property="Background" Value="#FFFF5050" />
-                                </Trigger>
-                            </Style.Triggers>
-                        </Style>
-                    </DataGridTextColumn.EditingElementStyle>
-                </DataGridTextColumn>
+                <DataGridTextColumn Binding="{Binding FirstName, UpdateSourceTrigger=LostFocus, ValidatesOnDataErrors=True, NotifyOnValidationError=True}" Header="FirstName" />
+
+                <DataGridTextColumn Binding="{Binding LastName, UpdateSourceTrigger=LostFocus, ValidatesOnDataErrors=True, NotifyOnValidationError=True}" Header="LastName" />
+
+                <DataGridTextColumn Binding="{Binding AgeString, UpdateSourceTrigger=LostFocus, ValidatesOnDataErrors=True, NotifyOnValidationError=True}" Header="Age" />
+
+                <DataGridTextColumn Binding="{Binding PhoneNumber, UpdateSourceTrigger=LostFocus, ValidatesOnDataErrors=True, NotifyOnValidationError=True}" Header="PhoneNumber" />
+
+                <DataGridTextColumn Binding="{Binding JobTitle, UpdateSourceTrigger=LostFocus, ValidatesOnDataErrors=True, NotifyOnValidationError=True}" Header="JobTitle" />
+
                 <DataGridComboBoxColumn
                     Header="Gender"
                     ItemsSource="{Binding Source={StaticResource GenderEnum}}"
-                    SelectedItemBinding="{Binding PersonGender, UpdateSourceTrigger=LostFocus, ValidatesOnDataErrors=True, NotifyOnValidationError=True}">
-                    <DataGridComboBoxColumn.ElementStyle>
-                        <Style TargetType="ComboBox">
-                            <Style.Triggers>
-                                <Trigger Property="Validation.HasError" Value="True">
-                                    <Setter Property="ToolTip" Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)[0].ErrorContent}" />
-                                    <Setter Property="Background" Value="#FFFF5050" />
-                                </Trigger>
-                            </Style.Triggers>
-                        </Style>
-                    </DataGridComboBoxColumn.ElementStyle>
-                    <DataGridComboBoxColumn.EditingElementStyle>
-                        <Style TargetType="ComboBox">
-                            <Style.Triggers>
-                                <Trigger Property="Validation.HasError" Value="True">
-                                    <Setter Property="ToolTip" Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)[0].ErrorContent}" />
-                                    <Setter Property="Background" Value="#FFFF5050" />
-                                </Trigger>
-                            </Style.Triggers>
-                        </Style>
-                    </DataGridComboBoxColumn.EditingElementStyle>
-                </DataGridComboBoxColumn>
+                    SelectedItemBinding="{Binding PersonGender, UpdateSourceTrigger=LostFocus, ValidatesOnDataErrors=True, NotifyOnValidationError=True}" />
+
                 <DataGridTemplateColumn x:Name="LanguageProficiencyColumn" Header="LanguageProficiency">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
@@ -195,6 +100,7 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
+
                 <DataGridTemplateColumn Header="Actions">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
@@ -207,25 +113,12 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
+
                 <DataGridTextColumn
                     Width="*"
                     Binding="{Binding ID, UpdateSourceTrigger=LostFocus, ValidatesOnDataErrors=True, NotifyOnValidationError=True}"
                     Header="ID"
-                    IsReadOnly="True">
-                    <DataGridTextColumn.ElementStyle>
-                        <Style BasedOn="{StaticResource ErrorToolTipStyle}" TargetType="TextBlock" />
-                    </DataGridTextColumn.ElementStyle>
-                    <DataGridTextColumn.EditingElementStyle>
-                        <Style TargetType="TextBox">
-                            <Style.Triggers>
-                                <Trigger Property="Validation.HasError" Value="True">
-                                    <Setter Property="ToolTip" Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)[0].ErrorContent}" />
-                                    <Setter Property="Background" Value="#FFFF5050" />
-                                </Trigger>
-                            </Style.Triggers>
-                        </Style>
-                    </DataGridTextColumn.EditingElementStyle>
-                </DataGridTextColumn>
+                    IsReadOnly="True" />
             </DataGrid.Columns>
         </DataGrid>
     </DockPanel>
