@@ -1,0 +1,59 @@
+﻿<UserControl
+    x:Class="PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.MultithreadingPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DesignHeight="450"
+    d:DesignWidth="800"
+    mc:Ignorable="d">
+    <Grid>
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+            <ProgressBar
+                Width="200"
+                Height="20"
+                Margin="10"
+                IsIndeterminate="False"
+                Maximum="{Binding ProgressBars[0].Maximum}"
+                Minimum="{Binding ProgressBars[0].Minimum}"
+                Visibility="Visible"
+                Value="{Binding ProgressBars[0].Value}" />
+            <ProgressBar
+                Width="200"
+                Height="20"
+                Margin="10"
+                IsIndeterminate="False"
+                Maximum="{Binding ProgressBars[1].Maximum}"
+                Minimum="{Binding ProgressBars[1].Minimum}"
+                Visibility="Visible"
+                Value="{Binding ProgressBars[1].Value}" />
+            <ProgressBar
+                Width="200"
+                Height="20"
+                Margin="10"
+                IsIndeterminate="False"
+                Maximum="{Binding ProgressBars[2].Maximum}"
+                Minimum="{Binding ProgressBars[2].Minimum}"
+                Visibility="Visible"
+                Value="{Binding ProgressBars[2].Value}" />
+            <ProgressBar
+                Width="200"
+                Height="20"
+                Margin="10"
+                IsIndeterminate="False"
+                Maximum="{Binding ProgressBars[3].Maximum}"
+                Minimum="{Binding ProgressBars[3].Minimum}"
+                Visibility="Visible"
+                Value="{Binding ProgressBars[3].Value}" />
+
+            <Button
+                x:Name="StartButton"
+                Width="120"
+                Height="30"
+                Margin="5"
+                Click="StartButton_Click"
+                Content="Start Progress" />
+        </StackPanel>
+    </Grid>
+</UserControl>

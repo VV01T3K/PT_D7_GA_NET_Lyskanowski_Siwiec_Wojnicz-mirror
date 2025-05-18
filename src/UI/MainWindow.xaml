@@ -40,6 +40,10 @@
                 <ui:PersonGrid />
             </TabItem>
 
+            <TabItem Header="Multithreading">
+                <ui:MultithreadingPanel />
+            </TabItem>
+
         </TabControl>
     </DockPanel>
 </Window>
