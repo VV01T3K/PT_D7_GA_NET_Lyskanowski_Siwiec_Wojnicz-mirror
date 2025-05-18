@@ -83,7 +83,7 @@ public partial class LeftPanel : UserControl
         var serializer = new XmlSerializer(typeof(Person));
         using (var writer = new StringWriter())
         {
-            serializer.Serialize(writer, selectedPerson);
+            serializer.Serialize(writer, selectedPerson.PersonObject);
             Console.Write(writer.ToString());
         }
     }

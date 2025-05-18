@@ -72,7 +72,6 @@ public class MainViewModel : ViewModelBase
     public void UpdateFlatPeople()
     {
         FlatPeople = new ObservableCollection<PersonViewModel>(GetAllPeopleModel());
-        Console.WriteLine("FlatPeople updated");
     }
 
     public void DeletePerson()

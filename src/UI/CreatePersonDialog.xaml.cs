@@ -1,8 +1,5 @@
-﻿using System.IO;
-using System.Text;
-using System.Text.RegularExpressions;
+using System.IO;
 using System.Windows;
-using System.Windows.Controls; // Added for TextBox
 using System.Xml;
 using System.Xml.Serialization;
 using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.PersonNamespace;
@@ -105,53 +102,91 @@ public partial class CreatePersonDialog : Window
 
     private void CreateWithXml_Click(object sender, RoutedEventArgs e)
     {
-        // String xml = XMLTextBox.Text;
-        // if (string.IsNullOrWhiteSpace(xml))
-        // {
-        //     MessageBox.Show(
-        //         "XML cannot be empty.",
-        //         "Error",
-        //         MessageBoxButton.OK,
-        //         MessageBoxImage.Error
-        //     );
-        //     return;
-        // }
-        // var deserializer = new XmlSerializer(typeof(Person));
-        // using (StringReader reader = new StringReader(xml))
-        // {
-        //     try
-        //     {
-        //         Person newPerson = (Person)deserializer.Deserialize(reader)!;
-        //         if (ViewModel.SelectedPerson != null)
-        //             ViewModel.SelectedPerson.Subordinates.Add(newPerson);
-        //         else
-        //             ViewModel.RootPeople.Add(newPerson);
+        string xml = XMLTextBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(xml))
+        {
+            MessageBox.Show(
+                "XML cannot be empty.",
+                "Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error
+            );
+            return;
+        }
 
-        //         ViewModel.SelectedPerson = newPerson;
+        var deserializer = new XmlSerializer(typeof(Person));
 
-        //         DialogResult = true;
-        //         Close();
-        //     }
-        //     catch (Exception ex)
-        //     {
-        //         MessageBox.Show(
-        //             $"Error creating person: {ex.Message}",
-        //             "Error",
-        //             MessageBoxButton.OK,
-        //             MessageBoxImage.Error
-        //         );
-        //     }
-        // }
-        // XmlDocument doc = new XmlDocument();
-        // doc.LoadXml(xml);
-        // var unique = doc.SelectNodes("//Person")!
-        //     .OfType<XmlElement>()
-        //     .DistinctBy(element => element.GetElementsByTagName("Age")[0]!.InnerText)
-        //     .ToList();
-        // foreach (var element in unique)
-        // {
-        //     var newPerson = (Person)deserializer.Deserialize(new StringReader(element.OuterXml))!;
-        //     Console.WriteLine(newPerson);
-        // }
+        try
+        {
+            XmlDocument doc = new XmlDocument();
+            try
+            {
+                doc.LoadXml(xml);
+            }
+            catch
+            {
+                try
+                {
+                    doc.LoadXml($"<Root>{xml}</Root>");
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(
+                        $"Invalid XML format: {ex.Message}",
+                        "Error",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error
+                    );
+                    return;
+                }
+            }
+
+            var personElements = doc.SelectNodes("//Person");
+            if (personElements == null || personElements.Count == 0)
+            {
+                try
+                {
+                    using (StringReader reader = new StringReader(xml))
+                    {
+                        Person newPerson = (Person)deserializer.Deserialize(reader)!;
+                        MainViewModel.AddPerson(newPerson);
+
+                        DialogResult = true;
+                        Close();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(
+                        $"No valid Person elements found in XML: {ex.Message}",
+                        "Error",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error
+                    );
+                }
+                return;
+            }
+
+            foreach (XmlElement element in personElements)
+            {
+                using (StringReader reader = new StringReader(element.OuterXml))
+                {
+                    Person newPerson = (Person)deserializer.Deserialize(reader)!;
+                    MainViewModel.AddPerson(newPerson);
+                }
+            }
+
+            DialogResult = true;
+            Close();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                $"Error creating person from XML: {ex.Message}",
+                "Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error
+            );
+        }
     }
 }
