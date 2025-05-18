@@ -143,15 +143,12 @@ public partial class SearchBar : UserControl
 
         if (property.PropertyType == typeof(int))
         {
-            Console.WriteLine($"Searching for integer property: {propertyName}");
             return MatchesIntegerSearch(propertyValue, searchText);
         }
         else if (property.PropertyType.IsEnum)
         {
-            Console.WriteLine($"Searching for enum property: {propertyName}");
             return MatchesEnumSearch(propertyValue, searchText);
         }
-        Console.WriteLine($"Searching for string property: {propertyName}");
         return MatchesStringSearch(propertyValue, searchText);
     }
 
