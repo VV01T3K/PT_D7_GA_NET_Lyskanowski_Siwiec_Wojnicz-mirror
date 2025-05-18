@@ -25,6 +25,7 @@ public class MainViewModel : ViewModelBase
         {
             _flatPeople = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(RootPeople));
         }
     }
 
@@ -68,8 +69,11 @@ public class MainViewModel : ViewModelBase
 
     public void OnPropertyChangedRootPeople() => RootPeople = new(RootPeople);
 
-    public void UpdateFlatPeople() =>
+    public void UpdateFlatPeople()
+    {
         FlatPeople = new ObservableCollection<PersonViewModel>(GetAllPeopleModel());
+        Console.WriteLine("FlatPeople updated");
+    }
 
     public void DeletePerson()
     {
@@ -79,7 +83,7 @@ public class MainViewModel : ViewModelBase
         PersonViewModel target = SelectedPerson;
         SelectedPerson = null;
 
-        if (RootPeople.Remove(target) && FlatPeople.Remove(target))
+        if (RootPeople.Remove(target))
         {
             UpdateFlatPeople();
             return;
@@ -94,7 +98,7 @@ public class MainViewModel : ViewModelBase
     {
         if (parent == target)
             return true;
-        if (parent.Subordinates.Remove(target) && FlatPeople.Remove(target))
+        if (parent.Subordinates.Remove(target))
         {
             SelectedPerson = parent;
             return true;

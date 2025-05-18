@@ -81,7 +81,7 @@ public partial class PersonGrid : UserControl
     {
         var newPerson = new PersonViewModel();
         e.NewItem = newPerson;
-        ViewModel.AddPerson(newPerson);
+        ViewModel.RootPeople.Add(newPerson);
     }
 
     private void DataGrid_RowEditEnding(object sender, DataGridRowEditEndingEventArgs e)
