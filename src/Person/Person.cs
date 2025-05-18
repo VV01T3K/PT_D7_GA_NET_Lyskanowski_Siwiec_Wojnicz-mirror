@@ -59,7 +59,7 @@ public class Person
 
     public override string ToString() =>
         new StringBuilder()
-            .AppendLine($"ID: {ID}") // Added ID to string representation
+            .AppendLine($"ID: {ID}")
             .AppendLine($"First Name: {FirstName}")
             .AppendLine($"Last Name: {LastName}")
             .AppendLine($"Age: {Age}")
@@ -76,7 +76,7 @@ public class Person
 
     private string ToStringIndented(int depth = 1, string indent = "  ") =>
         new StringBuilder()
-            .AppendLine($"{indent}ID: {ID}") // Added ID to indented string representation
+            .AppendLine($"{indent}ID: {ID}")
             .AppendLine($"{indent}First Name: {FirstName}")
             .AppendLine($"{indent}Last Name: {LastName}")
             .AppendLine($"{indent}Age: {Age}")
@@ -91,7 +91,6 @@ public class Person
             )
             .ToString();
 
-    // takie troche na odwal się to generowanie, bo i tak niezbyt potrzebne
     public static Person Generate(bool single = true)
     {
         if (!single)
