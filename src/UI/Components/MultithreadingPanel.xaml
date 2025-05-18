@@ -48,12 +48,18 @@
                 Value="{Binding ProgressBars[3].Value}" />
 
             <Button
-                x:Name="StartButton"
                 Width="120"
                 Height="30"
                 Margin="5"
-                Click="StartButton_Click"
-                Content="Start Progress" />
+                Command="{Binding StartCommand}"
+                Content="Start Simulation" />
+
+            <Button
+                Width="120"
+                Height="30"
+                Margin="5"
+                Command="{Binding ResetCommand}"
+                Content="Reset" />
         </StackPanel>
     </Grid>
 </UserControl>
