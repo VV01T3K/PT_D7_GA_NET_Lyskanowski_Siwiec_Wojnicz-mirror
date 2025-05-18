@@ -51,7 +51,7 @@ public partial class PersonGrid : UserControl
 
     public void SearchButton_Click(object sender, RoutedEventArgs e)
     {
-        var searched = ViewModel.ViewRootPeople.Where(p =>
+        var searched = ViewModel.FlatPeople.Where(p =>
             p.GetType()
                 .GetProperty(SearchComboBox.SelectedItem?.ToString() ?? string.Empty)
                 ?.GetValue(p)
@@ -59,13 +59,13 @@ public partial class PersonGrid : UserControl
                 ?.Contains(SearchTextBox.Text) ?? false
         );
 
-        ViewModel.ViewRootPeople = new ObservableCollection<PersonViewModel>(searched);
+        ViewModel.FlatPeople = new ObservableCollection<PersonViewModel>(searched);
     }
 
     public void ResetButton_Click(object sender, RoutedEventArgs e)
     {
         SearchTextBox.Text = string.Empty;
-        ViewModel.UpdateViewRootPeople();
+        ViewModel.UpdateFlatPeople();
     }
 
     public void DeleteButton_Click(object sender, RoutedEventArgs e)

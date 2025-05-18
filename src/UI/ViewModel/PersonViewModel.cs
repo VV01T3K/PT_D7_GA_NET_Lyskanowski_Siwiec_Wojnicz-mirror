@@ -6,12 +6,12 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.ViewModel;
 
 public class PersonViewModel : ViewModelBase, IDataErrorInfo
 {
-    private Person _person;
+    private readonly Person _person;
 
     public Person PersonObject
     {
         get => _person;
-        set
+        init
         {
             _person = value;
             OnPropertyChanged();
@@ -168,5 +168,19 @@ public class PersonViewModel : ViewModelBase, IDataErrorInfo
                 ? string.Join(Environment.NewLine, propertyErrors.Select(e => e.ErrorMessage))
                 : string.Empty;
         }
+    }
+
+    public override bool Equals(object? obj)
+    {
+        if (obj is PersonViewModel other)
+            return _person.Equals(other._person);
+        if (obj is Person person)
+            return _person.Equals(person);
+        return false;
+    }
+
+    public override int GetHashCode()
+    {
+        return _person.GetHashCode();
     }
 }

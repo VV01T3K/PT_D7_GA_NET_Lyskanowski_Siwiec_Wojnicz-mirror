@@ -13,17 +13,17 @@ public class MainViewModel : ViewModelBase
         {
             _rootPeople = value;
             OnPropertyChanged();
-            OnPropertyChanged(nameof(ViewRootPeople));
+            OnPropertyChanged(nameof(FlatPeople));
         }
     }
 
-    private ObservableCollection<PersonViewModel>? _viewRootPeople;
-    public ObservableCollection<PersonViewModel> ViewRootPeople
+    private ObservableCollection<PersonViewModel>? _flatPeople;
+    public ObservableCollection<PersonViewModel> FlatPeople
     {
-        get => _viewRootPeople!;
+        get => _flatPeople!;
         set
         {
-            _viewRootPeople = value;
+            _flatPeople = value;
             OnPropertyChanged();
         }
     }
@@ -39,7 +39,7 @@ public class MainViewModel : ViewModelBase
         RootPeople.Clear();
         for (int i = 0; i < 10; i++)
             RootPeople.Add(new PersonViewModel(Person.Generate(false)));
-        UpdateViewRootPeople();
+        UpdateFlatPeople();
     }
 
     private PersonViewModel? _selectedPerson;
@@ -61,17 +61,15 @@ public class MainViewModel : ViewModelBase
             SelectedPerson.AddSubordinate(person);
 
         SelectedPerson = person;
-        UpdateViewRootPeople();
+        UpdateFlatPeople();
     }
 
     public void AddPerson(Person person) => AddPerson(new PersonViewModel(person));
 
     public void OnPropertyChangedRootPeople() => RootPeople = new(RootPeople);
 
-    public void UpdateViewRootPeople() =>
-        ViewRootPeople = new ObservableCollection<PersonViewModel>(
-            GetAllPeople().Select(p => new PersonViewModel(p)).ToList()
-        );
+    public void UpdateFlatPeople() =>
+        FlatPeople = new ObservableCollection<PersonViewModel>(GetAllPeopleModel());
 
     public void DeletePerson()
     {
@@ -81,22 +79,22 @@ public class MainViewModel : ViewModelBase
         PersonViewModel target = SelectedPerson;
         SelectedPerson = null;
 
-        if (RootPeople.Remove(target))
+        if (RootPeople.Remove(target) && FlatPeople.Remove(target))
         {
-            UpdateViewRootPeople();
+            UpdateFlatPeople();
             return;
         }
 
         _ = RootPeople.Any(rootPerson => FindAndRemoveSubordinate(rootPerson, target));
 
-        UpdateViewRootPeople();
+        UpdateFlatPeople();
     }
 
     private bool FindAndRemoveSubordinate(PersonViewModel parent, PersonViewModel target)
     {
         if (parent == target)
             return true;
-        if (parent.Subordinates.Remove(target))
+        if (parent.Subordinates.Remove(target) && FlatPeople.Remove(target))
         {
             SelectedPerson = parent;
             return true;
@@ -106,9 +104,9 @@ public class MainViewModel : ViewModelBase
         );
     }
 
-    public static List<Person> GetAllSubordinates(Person person)
+    public static List<PersonViewModel> GetAllSubordinates(PersonViewModel person)
     {
-        List<Person> subordinates = [];
+        List<PersonViewModel> subordinates = new();
         foreach (var subordinate in person.Subordinates)
         {
             subordinates.Add(subordinate);
@@ -117,14 +115,16 @@ public class MainViewModel : ViewModelBase
         return subordinates;
     }
 
-    public List<Person> GetAllPeople()
+    public List<PersonViewModel> GetAllPeopleModel()
     {
-        List<Person> allPeople = [];
+        List<PersonViewModel> allPeople = [];
         foreach (var person in RootPeople)
         {
-            allPeople.Add(person.PersonObject);
-            allPeople.AddRange(GetAllSubordinates(person.PersonObject));
+            allPeople.Add(person);
+            allPeople.AddRange(GetAllSubordinates(person));
         }
         return allPeople;
     }
+
+    public List<Person> GetAllPeople() => GetAllPeopleModel().Select(p => p.PersonObject).ToList();
 }
