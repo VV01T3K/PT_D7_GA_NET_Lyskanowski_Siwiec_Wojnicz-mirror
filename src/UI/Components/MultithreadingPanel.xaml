@@ -40,7 +40,7 @@
                 Grid.Column="0"
                 Margin="0,5"
                 DataContext="{Binding ProgressBars[0]}"
-                Label="Progres0" />
+                Label="Task" />
 
             <Button
                 Grid.Row="0"
@@ -50,7 +50,7 @@
                 Margin="10,0,0,0"
                 Command="{Binding StartCommand}"
                 CommandParameter="0"
-                Content="Start 0"
+                Content="Start"
                 IsEnabled="{Binding CanStart}" />
 
             <!--  Delegate Implementation  -->
@@ -59,7 +59,7 @@
                 Grid.Column="0"
                 Margin="0,5"
                 DataContext="{Binding ProgressBars[1]}"
-                Label="Progres1" />
+                Label="Delegates" />
 
             <Button
                 Grid.Row="1"
@@ -69,7 +69,7 @@
                 Margin="10,0,0,0"
                 Command="{Binding StartCommand}"
                 CommandParameter="1"
-                Content="Start 1"
+                Content="Start"
                 IsEnabled="{Binding CanStart}" />
 
             <!--  Async/Await Implementation  -->
@@ -78,7 +78,7 @@
                 Grid.Column="0"
                 Margin="0,5"
                 DataContext="{Binding ProgressBars[2]}"
-                Label="Progres2" />
+                Label="Async" />
 
             <Button
                 Grid.Row="2"
@@ -88,7 +88,7 @@
                 Margin="10,0,0,0"
                 Command="{Binding StartCommand}"
                 CommandParameter="2"
-                Content="Start 2"
+                Content="Start"
                 IsEnabled="{Binding CanStart}" />
 
             <!--  BackgroundWorker Implementation  -->
@@ -97,7 +97,7 @@
                 Grid.Column="0"
                 Margin="0,5"
                 DataContext="{Binding ProgressBars[3]}"
-                Label="Progres3" />
+                Label="BackgroundWorker" />
 
             <Button
                 Grid.Row="3"
@@ -107,7 +107,7 @@
                 Margin="10,0,0,0"
                 Command="{Binding StartCommand}"
                 CommandParameter="3"
-                Content="Start 3"
+                Content="Start"
                 IsEnabled="{Binding CanStart}" />
         </Grid>
 
@@ -127,14 +127,6 @@
                 Content="Start All Operations"
                 IsEnabled="{Binding CanStart}" />
 
-            <Button
-                Grid.Column="1"
-                Width="150"
-                Height="40"
-                Margin="10,5"
-                Command="{Binding ResetCommand}"
-                Content="Reset"
-                IsEnabled="{Binding CanReset}" />
         </Grid>
     </Grid>
 </UserControl>

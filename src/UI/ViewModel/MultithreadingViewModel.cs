@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
+using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.Query;
 using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.Common;
 
 namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.ViewModel;
@@ -10,7 +11,7 @@ public class MultithreadingViewModel : ViewModelBase
 {
     private ObservableCollection<ProgressBarViewModel> _progressBars = new();
     private readonly DispatcherTimer _timer;
-    private readonly Random _random = new Random();
+    private readonly Random _random = new();
     private bool _isRunning;
 
     public ObservableCollection<ProgressBarViewModel> ProgressBars
@@ -45,17 +46,15 @@ public class MultithreadingViewModel : ViewModelBase
 
     public MultithreadingViewModel()
     {
-        for (int i = 0; i < 4; i++)
-        {
+        for (var i = 0; i < 4; i++)
             ProgressBars.Add(
                 new ProgressBarViewModel
                 {
                     Minimum = 0,
                     Maximum = 100,
-                    Value = 0,
+                    Value = 0
                 }
             );
-        }
 
         _timer = new DispatcherTimer();
         _timer.Interval = TimeSpan.FromMilliseconds(50);
@@ -67,24 +66,7 @@ public class MultithreadingViewModel : ViewModelBase
 
     private void Timer_Tick(object sender, EventArgs e)
     {
-        bool allCompleted = true;
-
-        for (int i = 0; i < ProgressBars.Count; i++)
-        {
-            if (ProgressBars[i].IsActive)
-            {
-                double increment = _random.Next(1, 5);
-                ProgressBars[i].Value = Math.Min(
-                    ProgressBars[i].Value + increment,
-                    ProgressBars[i].Maximum
-                );
-
-                if (ProgressBars[i].Value < ProgressBars[i].Maximum)
-                {
-                    allCompleted = false;
-                }
-            }
-        }
+        var allCompleted = ProgressBars.All(p => !p.IsActive);
 
         if (allCompleted)
         {
@@ -94,26 +76,26 @@ public class MultithreadingViewModel : ViewModelBase
         }
     }
 
+    private void StartTaskRunner(int idx)
+    {
+        var progressBar = ProgressBars[idx];
+        progressBar.Value = 0;
+        progressBar.IsActive = true;
+        new QueryStarter((QueryStarter.ExecutionMethod)idx).scheduleTasks(progressBar
+            .ReportProgress);
+    }
+
     public void StartSimulation(object param)
     {
-        string parameter = (param as string)!;
+        var parameter = (param as string)!;
 
         IsRunning = true;
 
         if (parameter == "All")
-        {
-            foreach (var progressBar in ProgressBars)
-            {
-                progressBar.Value = 0;
-                progressBar.IsActive = true;
-            }
-        }
-        else if (int.TryParse(parameter, out int index) && index >= 0 && index < ProgressBars.Count)
-        {
-            ProgressBars[index].Value = 0;
-            ProgressBars[index].IsActive = true;
-        }
-
+            for (var idx = 0; idx < ProgressBars.Count; idx++)
+                StartTaskRunner(idx);
+        else if (int.TryParse(parameter, out var index) && index >= 0 && index < ProgressBars.Count)
+            StartTaskRunner(index);
         _timer.Start();
     }
 
@@ -136,6 +118,19 @@ public class ProgressBarViewModel : ViewModelBase
     private double _maximum;
     private double _minimum;
     private bool _isActive;
+    private int _tasksCompleted = 0;
+    private readonly object _lock = new();
+
+    public void ReportProgress(int id, int total)
+    {
+        lock (_lock)
+        {
+            _tasksCompleted += 1;
+            Maximum = total;
+            Value = _tasksCompleted;
+            if (_tasksCompleted == total) IsActive = false;
+        }
+    }
 
     public double Value
     {
