@@ -109,22 +109,35 @@ public partial class SearchBar : UserControl
 
     public void SearchButton_Click(object sender, RoutedEventArgs e)
     {
-        if (CollectionView == null || SearchComboBox.SelectedItem == null)
-            return;
-
-        string propertyName = SearchComboBox.SelectedItem.ToString() ?? string.Empty;
-        if (string.IsNullOrEmpty(propertyName))
-            return;
-
-        string searchText = SearchTextBox.Text;
-
-        if (string.IsNullOrWhiteSpace(searchText))
+        try
         {
-            CollectionView.Filter = null;
+            if (CollectionView == null || SearchComboBox.SelectedItem == null)
+                return;
+
+            string propertyName = SearchComboBox.SelectedItem.ToString() ?? string.Empty;
+            if (string.IsNullOrEmpty(propertyName))
+                return;
+
+            string searchText = SearchTextBox.Text;
+
+            if (string.IsNullOrWhiteSpace(searchText))
+            {
+                CollectionView.Filter = null;
+            }
+            else
+            {
+                CollectionView.Filter = item =>
+                    MatchesSearchCriteria(item, propertyName, searchText);
+            }
         }
-        else
+        catch (InvalidOperationException ex)
         {
-            CollectionView.Filter = item => MatchesSearchCriteria(item, propertyName, searchText);
+            MessageBox.Show(
+                $"You have to finish editing/adding the item before searching.\n{ex.Message}",
+                "Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error
+            );
         }
     }
 
@@ -187,9 +200,21 @@ public partial class SearchBar : UserControl
 
     public void ResetButton_Click(object sender, RoutedEventArgs e)
     {
-        SearchTextBox.Text = string.Empty;
+        try
+        {
+            SearchTextBox.Text = string.Empty;
 
-        if (CollectionView != null)
-            CollectionView.Filter = null;
+            if (CollectionView != null)
+                CollectionView.Filter = null;
+        }
+        catch (InvalidOperationException ex)
+        {
+            MessageBox.Show(
+                $"You have to finish editing/adding the item before searching.\n{ex.Message}",
+                "Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error
+            );
+        }
     }
 }
