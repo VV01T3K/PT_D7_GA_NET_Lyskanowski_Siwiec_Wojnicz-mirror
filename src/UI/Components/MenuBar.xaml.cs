@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System.Collections.ObjectModel;
+using System.Windows;
 using System.Windows.Controls;
 using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.PersonNamespace;
 using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.ViewModel;
@@ -10,18 +11,17 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI;
 /// </summary>
 public partial class MenuBar : UserControl
 {
+    private MainViewModel ViewModel =>
+        DataContext as MainViewModel
+        ?? throw new InvalidOperationException("DataContext is not set.");
+
     public MenuBar()
     {
         InitializeComponent();
     }
 
-    private void GenerateData_Click(object sender, RoutedEventArgs e)
-    {
-        var viewModel = DataContext as MainViewModel;
-        viewModel?.RootPeople.Clear();
-        for (int i = 0; i < 25; i++)
-            viewModel?.RootPeople.Add(Person.Generate(false));
-    }
+    private void GenerateData_Click(object sender, RoutedEventArgs e) =>
+        ViewModel.ReGeneratePeople();
 
     private void Version_Click(object sender, RoutedEventArgs e) => VersionWindow.OpenModal();
 

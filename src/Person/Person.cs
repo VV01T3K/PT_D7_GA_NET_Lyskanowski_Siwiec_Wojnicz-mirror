@@ -1,5 +1,4 @@
-﻿using System.Collections.ObjectModel;
-using System.Text;
+﻿using System.Text;
 using System.Xml.Serialization;
 using Bogus;
 
@@ -14,7 +13,7 @@ public class Person
     }
 
     [XmlIgnore]
-    public Guid ID { get; private set; }
+    public Guid ID { get; init; }
 
     public string FirstName { get; set; }
     public string LastName { get; set; }
@@ -26,7 +25,7 @@ public class Person
     public LanguageProficiency LanguageProficiency { get; set; }
 
     [XmlArray("Subordinates")]
-    public ObservableCollection<Person> Subordinates { get; } = new();
+    public List<Person> Subordinates { get; private set; } = new();
 
     public Person(
         string firstName,
@@ -55,12 +54,12 @@ public class Person
         LastName = string.Empty;
         PhoneNumber = string.Empty;
         JobTitle = string.Empty;
-        LanguageProficiency = null!;
+        LanguageProficiency = new LanguageProficiency();
     }
 
     public override string ToString() =>
         new StringBuilder()
-            .AppendLine($"ID: {ID}") // Added ID to string representation
+            .AppendLine($"ID: {ID}")
             .AppendLine($"First Name: {FirstName}")
             .AppendLine($"Last Name: {LastName}")
             .AppendLine($"Age: {Age}")
@@ -77,7 +76,7 @@ public class Person
 
     private string ToStringIndented(int depth = 1, string indent = "  ") =>
         new StringBuilder()
-            .AppendLine($"{indent}ID: {ID}") // Added ID to indented string representation
+            .AppendLine($"{indent}ID: {ID}")
             .AppendLine($"{indent}First Name: {FirstName}")
             .AppendLine($"{indent}Last Name: {LastName}")
             .AppendLine($"{indent}Age: {Age}")
@@ -92,7 +91,6 @@ public class Person
             )
             .ToString();
 
-    // takie troche na odwal się to generowanie, bo i tak niezbyt potrzebne
     public static Person Generate(bool single = true)
     {
         if (!single)

@@ -3,19 +3,48 @@ using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.PersonNamespace;
 
 namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.ViewModel;
 
-internal class MainViewModel : ViewModelBase
+public class MainViewModel : ViewModelBase
 {
-    public ObservableCollection<Person> RootPeople { get; set; } = new();
+    private ObservableCollection<PersonViewModel> _rootPeople = [];
+    public ObservableCollection<PersonViewModel> RootPeople
+    {
+        get => _rootPeople;
+        set
+        {
+            _rootPeople = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(FlatPeople));
+        }
+    }
+
+    private ObservableCollection<PersonViewModel>? _flatPeople;
+    public ObservableCollection<PersonViewModel> FlatPeople
+    {
+        get => _flatPeople!;
+        set
+        {
+            _flatPeople = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(RootPeople));
+        }
+    }
 
     public MainViewModel()
     {
-        RootPeople.Add(Person.Generate(false));
-        RootPeople.Add(Person.Generate(false));
-        RootPeople.Add(Person.Generate(false));
+        ReGeneratePeople();
     }
 
-    private Person? _selectedPerson;
-    public Person? SelectedPerson
+    public void ReGeneratePeople()
+    {
+        SelectedPerson = null;
+        RootPeople.Clear();
+        for (int i = 0; i < 10; i++)
+            RootPeople.Add(new PersonViewModel(Person.Generate(false)));
+        UpdateFlatPeople();
+    }
+
+    private PersonViewModel? _selectedPerson;
+    public PersonViewModel? SelectedPerson
     {
         get => _selectedPerson;
         set
@@ -25,13 +54,24 @@ internal class MainViewModel : ViewModelBase
         }
     }
 
-    public void CreatePerson()
+    public void AddPerson(PersonViewModel person)
     {
-        if (SelectedPerson == null)
-            return;
-        Person newPerson = Person.Generate();
-        SelectedPerson.Subordinates.Add(newPerson);
-        SelectedPerson = newPerson;
+        if (SelectedPerson is null)
+            RootPeople.Add(person);
+        else
+            SelectedPerson.AddSubordinate(person);
+
+        SelectedPerson = person;
+        UpdateFlatPeople();
+    }
+
+    public void AddPerson(Person person) => AddPerson(new PersonViewModel(person));
+
+    public void OnPropertyChangedRootPeople() => RootPeople = new(RootPeople);
+
+    public void UpdateFlatPeople()
+    {
+        FlatPeople = new ObservableCollection<PersonViewModel>(GetAllPeopleModel());
     }
 
     public void DeletePerson()
@@ -39,16 +79,21 @@ internal class MainViewModel : ViewModelBase
         if (SelectedPerson == null)
             return;
 
-        Person target = SelectedPerson;
+        PersonViewModel target = SelectedPerson;
         SelectedPerson = null;
 
         if (RootPeople.Remove(target))
+        {
+            UpdateFlatPeople();
             return;
+        }
 
         _ = RootPeople.Any(rootPerson => FindAndRemoveSubordinate(rootPerson, target));
+
+        UpdateFlatPeople();
     }
 
-    private bool FindAndRemoveSubordinate(Person parent, Person target)
+    private bool FindAndRemoveSubordinate(PersonViewModel parent, PersonViewModel target)
     {
         if (parent == target)
             return true;
@@ -62,25 +107,27 @@ internal class MainViewModel : ViewModelBase
         );
     }
 
-    public List<Person> GetAllSubordinates(Person person)
+    public static List<PersonViewModel> GetAllSubordinates(PersonViewModel person)
     {
-        List<Person> allSubordinates = new();
+        List<PersonViewModel> subordinates = new();
         foreach (var subordinate in person.Subordinates)
         {
-            allSubordinates.Add(subordinate);
-            allSubordinates.AddRange(GetAllSubordinates(subordinate));
+            subordinates.Add(subordinate);
+            subordinates.AddRange(GetAllSubordinates(subordinate));
         }
-        return allSubordinates;
+        return subordinates;
     }
 
-    public List<Person> GetAllPeople()
+    public List<PersonViewModel> GetAllPeopleModel()
     {
-        List<Person> allPeople = new List<Person>();
-        foreach (var man in RootPeople)
+        List<PersonViewModel> allPeople = [];
+        foreach (var person in RootPeople)
         {
-            allPeople.Add(man);
-            allPeople.AddRange(GetAllSubordinates(man));
+            allPeople.Add(person);
+            allPeople.AddRange(GetAllSubordinates(person));
         }
         return allPeople;
     }
+
+    public List<Person> GetAllPeople() => GetAllPeopleModel().Select(p => p.PersonObject).ToList();
 }
