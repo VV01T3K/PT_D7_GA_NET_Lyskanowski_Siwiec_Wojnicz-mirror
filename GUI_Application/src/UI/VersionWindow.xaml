@@ -1,0 +1,43 @@
+<Window
+    x:Class="GUI_Application.UI.VersionWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:GUI_Application.UI"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    Title="Version Information"
+    Width="350"
+    Height="225"
+    ResizeMode="NoResize"
+    WindowStartupLocation="CenterOwner"
+    mc:Ignorable="d">
+    <StackPanel Margin="15">
+        <TextBlock
+            Margin="0,5"
+            HorizontalAlignment="Center"
+            FontSize="16"
+            FontWeight="Bold"
+            Text="Application Version Information" />
+        <TextBlock
+            x:Name="VersionText"
+            Margin="0,5"
+            HorizontalAlignment="Center"
+            Text="Version: 1.0.0" />
+        <TextBlock
+            x:Name="BuildDateText"
+            Margin="0,5"
+            HorizontalAlignment="Center"
+            Text="Build Date: April 27, 2025" />
+        <TextBlock
+            Margin="0,5"
+            HorizontalAlignment="Center"
+            Text="© 2025 GUI_Application" />
+        <Button
+            Width="80"
+            Height="25"
+            Margin="20"
+            HorizontalAlignment="Center"
+            Click="OkButton_Click"
+            Content="OK" />
+    </StackPanel>
+</Window>
