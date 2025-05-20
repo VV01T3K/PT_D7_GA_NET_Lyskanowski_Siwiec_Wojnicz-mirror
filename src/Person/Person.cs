@@ -13,7 +13,7 @@ public class Person
     }
 
     [XmlIgnore]
-    public Guid ID { get; init; }
+    public Guid ID { get; set; }
 
     public string FirstName { get; set; }
     public string LastName { get; set; }
@@ -37,7 +37,7 @@ public class Person
         LanguageProficiency languageProficiency
     )
     {
-        ID = Guid.CreateVersion7();
+        ID = Guid.NewGuid();
         FirstName = firstName;
         LastName = lastName;
         Age = age;
@@ -49,7 +49,7 @@ public class Person
 
     public Person()
     {
-        ID = Guid.CreateVersion7();
+        ID = Guid.NewGuid();
         FirstName = string.Empty;
         LastName = string.Empty;
         PhoneNumber = string.Empty;
@@ -110,7 +110,7 @@ public class Person
             .RuleFor(p => p.FirstName, f => f.Name.FirstName())
             .RuleFor(
                 p => p.PersonGender,
-                (f, p) => p.FirstName.EndsWith('a') ? Gender.Female : Gender.Male
+                (f, p) => p.FirstName.EndsWith("a") ? Gender.Female : Gender.Male
             )
             .RuleFor(p => p.LastName, f => f.Name.LastName())
             .RuleFor(p => p.Age, f => f.Random.Int(18, 80))

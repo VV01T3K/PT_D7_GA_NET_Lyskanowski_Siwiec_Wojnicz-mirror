@@ -10,7 +10,7 @@ public class Producer
     {
         var buffer = new byte[8];
         _rng.NextBytes(buffer);
-        return BitConverter.ToUInt32(buffer);
+        return BitConverter.ToUInt32(buffer, 0);
     }
 
     public Queue<IConsumerQuery> readQueue()

@@ -16,8 +16,8 @@ public class LanguageProficiency : IComparable
         Korean,
     }
 
-    public Language LanguageName { get; init; }
-    public int ProficiencyLevel { get; init; }
+    public Language LanguageName { get; set; }
+    public int ProficiencyLevel { get; set; }
 
     public LanguageProficiency(Language languageName, int proficiencyLevel)
     {
@@ -46,10 +46,5 @@ public class LanguageProficiency : IComparable
         if (obj is LanguageProficiency other)
             return LanguageName == other.LanguageName && ProficiencyLevel == other.ProficiencyLevel;
         return false;
-    }
-
-    public override int GetHashCode()
-    {
-        return HashCode.Combine(LanguageName, ProficiencyLevel);
     }
 }

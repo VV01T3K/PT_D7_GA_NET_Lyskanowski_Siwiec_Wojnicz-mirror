@@ -181,8 +181,7 @@ public partial class SearchBar : UserControl
     private static bool MatchesStringSearch(object propertyValue, string searchText)
     {
         var stringValue = propertyValue.ToString();
-        return stringValue != null
-            && stringValue.Contains(searchText, StringComparison.OrdinalIgnoreCase);
+        return stringValue != null && stringValue.ToLower().Contains(searchText.ToLower());
     }
 
     public void ResetButton_Click(object sender, RoutedEventArgs e)

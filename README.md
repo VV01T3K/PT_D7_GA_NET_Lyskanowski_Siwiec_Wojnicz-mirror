@@ -10,6 +10,6 @@ Mainly formatting and code analysis tools.
 
 ## Dependencies
 
-- [.NET 9 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/9.0)
+- [.NET 4.8 SDK](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48)
 - Bogus - [NuGet](https://www.nuget.org/packages/Bogus/) - [GitHub](https://github.com/bchavez/Bogus) - Java's [DataFaker](https://github.com/datafaker-net/datafaker) Alternative
 - FluentValidation - [NuGet](https://www.nuget.org/packages/FluentValidation/) - [GitHub](https://github.com/FluentValidation/FluentValidation)

@@ -9,12 +9,12 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.ViewModel;
 
 public class PersonViewModel : ViewModelBase, IDataErrorInfo
 {
-    private readonly Person _person;
+    private Person _person;
 
     public Person PersonObject
     {
         get => _person;
-        init
+        set
         {
             _person = value;
             OnPropertyChanged();
