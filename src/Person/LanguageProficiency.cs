@@ -47,4 +47,9 @@ public class LanguageProficiency : IComparable
             return LanguageName == other.LanguageName && ProficiencyLevel == other.ProficiencyLevel;
         return false;
     }
+
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(LanguageName, ProficiencyLevel);
+    }
 }
