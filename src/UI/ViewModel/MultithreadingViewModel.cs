@@ -52,7 +52,7 @@ public class MultithreadingViewModel : ViewModelBase
                 {
                     Minimum = 0,
                     Maximum = 100,
-                    Value = 0
+                    Value = 0,
                 }
             );
 
@@ -78,11 +78,30 @@ public class MultithreadingViewModel : ViewModelBase
 
     private void StartTaskRunner(int idx)
     {
+        var method = (QueryStarter.ExecutionMethod)idx;
+
+        if (
+            // check if using deprecated method
+            method == QueryStarter.ExecutionMethod.DELEGATE
+            // check if .net version is <=4.8
+            && !(Environment.Version.Major <= 4 && Environment.Version.Minor <= 8)
+        )
+        {
+            MessageBox.Show(
+                "This method is not supported in .NET 5.0 and higher. Please use different method.",
+                "Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error
+            );
+            IsRunning = false;
+            return;
+        }
+
         var progressBar = ProgressBars[idx];
         progressBar.Value = 0;
         progressBar.IsActive = true;
-        new QueryStarter((QueryStarter.ExecutionMethod)idx).scheduleTasks(progressBar
-            .ReportProgress);
+
+        new QueryStarter(method).scheduleTasks(progressBar.ReportProgress);
     }
 
     public void StartSimulation(object param)
@@ -128,7 +147,8 @@ public class ProgressBarViewModel : ViewModelBase
             _tasksCompleted += 1;
             Maximum = total;
             Value = _tasksCompleted;
-            if (_tasksCompleted == total) IsActive = false;
+            if (_tasksCompleted == total)
+                IsActive = false;
         }
     }
 
