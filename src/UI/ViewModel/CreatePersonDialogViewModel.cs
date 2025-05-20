@@ -1,3 +1,5 @@
+using PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.PersonNamespace;
+
 namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.ViewModel;
 
 public class CreatePersonDialogViewModel : ViewModelBase
