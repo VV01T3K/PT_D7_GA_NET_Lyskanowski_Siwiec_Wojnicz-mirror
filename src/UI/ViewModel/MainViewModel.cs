@@ -5,6 +5,12 @@ namespace PT_D7_GA_NET_Lyskanowski_Siwiec_Wojnicz.UI.ViewModel;
 
 public class MainViewModel : ViewModelBase
 {
+    private readonly MultithreadingViewModel _multithreadingContext = new();
+    public MultithreadingViewModel MultithreadingContext
+    {
+        get => _multithreadingContext;
+    }
+
     private ObservableCollection<PersonViewModel> _rootPeople = [];
     public ObservableCollection<PersonViewModel> RootPeople
     {
