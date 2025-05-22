@@ -1,6 +1,4 @@
-using System.IO;
 using System.Net.Sockets;
-using System.Text;
 using System.Text.Json;
 using Serilog;
 
@@ -49,7 +47,7 @@ public abstract class ClientBase : IMessenger
         }
         catch (Exception ex)
         {
-            log?.Error(ex, "Error while awaiting response from client.");
+            log?.Error(ex, "Error while awaiting response.");
             return Response.ERROR;
         }
     }
@@ -65,18 +63,22 @@ public abstract class ClientBase : IMessenger
         try
         {
             var message = await stream.ReadObjectAsync<Message>();
-            log?.Information("Received message: {Message}", message);
+            if (message != null)
+                log?.Information("Received message: {Message}", message);
             return message!;
         }
         catch (Exception ex)
         {
-            log?.Error(ex, "Error while awaiting message from client.");
+            log?.Error(ex, "Error while awaiting message.");
             throw new InvalidOperationException("Error while awaiting message.", ex);
         }
     }
 
     public async Task SendAsync(Response response)
     {
+        // sleep for 5s
+        await Task.Delay(5000);
+
         if (!IsConnected())
         {
             log?.Error("Not connected to server.");
@@ -89,7 +91,7 @@ public abstract class ClientBase : IMessenger
         }
         catch (Exception ex)
         {
-            log?.Error(ex, "Error while sending response to client.");
+            log?.Error(ex, "Error while sending response.");
             return;
         }
         log?.Information("Sent response: {Response}", response);
@@ -111,7 +113,7 @@ public abstract class ClientBase : IMessenger
         }
         catch (Exception ex)
         {
-            log?.Error(ex, "Error while sending message to client.");
+            log?.Error(ex, "Error while sending message.");
             return Response.ERROR;
         }
     }
@@ -133,7 +135,7 @@ public abstract class ClientBase : IMessenger
         }
         catch (Exception ex)
         {
-            log?.Error(ex, "Error while sending message to client.");
+            log?.Error(ex, "Error while sending message.");
             return Response.ERROR;
         }
     }
@@ -207,41 +209,33 @@ public class NetworkStreamAdapter : NetworkStream
     public NetworkStreamAdapter(TcpClient client, CancellationToken? token = null)
         : base(client.Client) => Token = token ?? CancellationToken.None;
 
-    // Helper method to write an object to the network stream
     public async Task WriteObjectAsync<T>(T obj)
     {
-        // Serialize the object to JSON
         byte[] jsonBytes = JsonSerializer.SerializeToUtf8Bytes(obj);
 
-        // First write the length of the data
         byte[] lengthBytes = BitConverter.GetBytes(jsonBytes.Length);
         await base.WriteAsync(lengthBytes);
 
-        // Then write the actual data
         await base.WriteAsync(jsonBytes);
         await base.FlushAsync();
     }
 
-    // Helper method to read an object from the network stream
     public async Task<T?> ReadObjectAsync<T>()
     {
-        // Read the length prefix (4 bytes for int)
         byte[] lengthBytes = new byte[4];
         int bytesRead = await base.ReadAsync(lengthBytes, 0, 4, Token);
 
         if (bytesRead < 4)
-            return default; // Connection closed or error
+            return default;
 
         int length = BitConverter.ToInt32(lengthBytes, 0);
 
-        // Read the JSON data
         byte[] jsonBytes = new byte[length];
         bytesRead = await base.ReadAsync(jsonBytes, 0, length, Token);
 
         if (bytesRead < length)
-            return default; // Connection closed or error
+            return default;
 
-        // Deserialize and return
         return JsonSerializer.Deserialize<T>(jsonBytes);
     }
 }

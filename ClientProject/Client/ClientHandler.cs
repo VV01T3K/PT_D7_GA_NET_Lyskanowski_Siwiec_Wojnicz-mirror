@@ -33,13 +33,10 @@ public class ClientHandler : ClientBase
             return this;
         }
 
-        log?.Information("Connecting to server...");
-
         try
         {
             this.client = client;
             stream = new NetworkStreamAdapter(client, cancellationToken);
-            log?.Information("Connected to server.");
         }
         catch (SocketException ex)
         {

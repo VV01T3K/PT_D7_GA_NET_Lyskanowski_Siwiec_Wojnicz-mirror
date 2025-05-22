@@ -36,7 +36,6 @@ public partial class ClientPanel : UserControl
 
     public async void ConnectButton_Click(object sender, RoutedEventArgs e)
     {
-        // Disable the button while connecting
         var button = (Button)sender;
         button.IsEnabled = false;
 
@@ -50,15 +49,8 @@ public partial class ClientPanel : UserControl
         }
     }
 
-    public void SendButton_Click(object sender, RoutedEventArgs e)
-    {
-        // This method is referenced in XAML but not used
-        PingButton_Click(sender, e);
-    }
-
     public async void DisconnectButton_Click(object sender, RoutedEventArgs e)
     {
-        // Disable the button while disconnecting
         var button = (Button)sender;
         button.IsEnabled = false;
 
@@ -74,7 +66,6 @@ public partial class ClientPanel : UserControl
 
     public async void PingButton_Click(object sender, RoutedEventArgs e)
     {
-        // Disable the button while pinging
         var button = (Button)sender;
         button.IsEnabled = false;
 
