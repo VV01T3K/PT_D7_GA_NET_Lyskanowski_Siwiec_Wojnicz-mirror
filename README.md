@@ -12,4 +12,9 @@ Mainly formatting and code analysis tools.
 
 - [.NET 9 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/9.0)
 - Bogus - [NuGet](https://www.nuget.org/packages/Bogus/) - [GitHub](https://github.com/bchavez/Bogus) - Java's [DataFaker](https://github.com/datafaker-net/datafaker) Alternative
+
+### Additional dependencies
+
 - FluentValidation - [NuGet](https://www.nuget.org/packages/FluentValidation/) - [GitHub](https://github.com/FluentValidation/FluentValidation)
+- Serilog - [NuGet](https://www.nuget.org/packages/Serilog) - [GitHub](https://github.com/serilog/serilog)
+- Serilog.Sinks.RichTextBox - [NuGet](https://www.nuget.org/packages/Serilog.Sinks.RichTextBox.Wpf) - [GitHub](https://github.com/serilog-contrib/serilog-sinks-richtextbox)
