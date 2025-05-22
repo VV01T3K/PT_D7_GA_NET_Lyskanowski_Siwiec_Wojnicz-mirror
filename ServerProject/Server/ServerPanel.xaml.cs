@@ -9,7 +9,7 @@ namespace ServerProject;
 /// </summary>
 public partial class ServerPanel : UserControl
 {
-    private readonly ThreadPoolServer server = new ThreadPoolServer(2137, 10);
+    private readonly ConcurrentServer server = new ConcurrentServer("127.0.0.1", 2137, 5);
     private readonly ILogger log;
 
     public ServerPanel()
@@ -21,14 +21,36 @@ public partial class ServerPanel : UserControl
             .WriteTo.Console()
             .CreateLogger();
 
-        server.setLogger(log);
-
         log.Information("ServerPanel initialized");
     }
 
-    private void StartServerButton_Click(object sender, RoutedEventArgs e)
+    private void LoggerBox_TextChanged(object sender, TextChangedEventArgs e)
     {
+        LoggerBox.ScrollToEnd();
+    }
+
+    private async void StartServerButton_Click(object sender, RoutedEventArgs e)
+    {
+        // Disable the start button while starting the server
+        StartServerButton.IsEnabled = false;
+
+        log.Information("Starting server...");
+        await server.StartAsync();
+
+        // Re-enable the stop button
+        StartServerButton.IsEnabled = true;
+
         log.Information("Server started");
-        server.Start();
+    }
+
+    private void StopServerButton_Click(object sender, RoutedEventArgs e)
+    {
+        log.Information("Stopping server...");
+        server.Stop();
+
+        // Re-enable the start button
+        StartServerButton.IsEnabled = true;
+
+        log.Information("Server stopped");
     }
 }

@@ -10,14 +10,14 @@ public interface IMessenger
 {
     bool IsConnected();
 
-    Response AwaitResponse();
-    Message AwaitMessage();
+    Task<Response> AwaitResponseAsync();
+    Task<Message> AwaitMessageAsync();
 
-    void Send(Response response);
-    Response Send(Message message);
-    Response Send(Message.Command command);
+    Task SendAsync(Response response);
+    Task<Response> SendAsync(Message message);
+    Task<Response> SendAsync(Message.Command command);
 
-    IMessenger Disconnect();
+    Task<IMessenger> DisconnectAsync();
 }
 
 public abstract class ClientBase : IMessenger
@@ -33,7 +33,7 @@ public abstract class ClientBase : IMessenger
         return true;
     }
 
-    public Response AwaitResponse()
+    public async Task<Response> AwaitResponseAsync()
     {
         if (!IsConnected())
         {
@@ -43,8 +43,7 @@ public abstract class ClientBase : IMessenger
 
         try
         {
-            byte[] payload = stream.read().Result;
-            Response response = ResponseMessage.Decode(payload).Status;
+            var response = await stream.ReadObjectAsync<Response>();
             log?.Information("Received response: {Response}", response);
             return response;
         }
@@ -55,7 +54,7 @@ public abstract class ClientBase : IMessenger
         }
     }
 
-    public Message AwaitMessage()
+    public async Task<Message> AwaitMessageAsync()
     {
         if (!IsConnected())
         {
@@ -65,10 +64,9 @@ public abstract class ClientBase : IMessenger
 
         try
         {
-            byte[] payload = stream.read().Result;
-            Message message = Message.Decode(payload);
+            var message = await stream.ReadObjectAsync<Message>();
             log?.Information("Received message: {Message}", message);
-            return message;
+            return message!;
         }
         catch (Exception ex)
         {
@@ -77,7 +75,7 @@ public abstract class ClientBase : IMessenger
         }
     }
 
-    public void Send(Response response)
+    public async Task SendAsync(Response response)
     {
         if (!IsConnected())
         {
@@ -85,12 +83,19 @@ public abstract class ClientBase : IMessenger
             return;
         }
 
-        byte[] payload = new ResponseMessage(response).Encode();
-        stream?.write(payload).Wait();
+        try
+        {
+            await stream.WriteObjectAsync(response);
+        }
+        catch (Exception ex)
+        {
+            log?.Error(ex, "Error while sending response to client.");
+            return;
+        }
         log?.Information("Sent response: {Response}", response);
     }
 
-    public Response Send(Message message)
+    public async Task<Response> SendAsync(Message message)
     {
         if (!IsConnected())
         {
@@ -100,10 +105,9 @@ public abstract class ClientBase : IMessenger
 
         try
         {
-            byte[] payload = message.Encode();
-            stream.write(payload).Wait();
+            await stream.WriteObjectAsync(message);
             log?.Information("Sent message: {Message}", message);
-            return AwaitResponse();
+            return await AwaitResponseAsync();
         }
         catch (Exception ex)
         {
@@ -112,7 +116,7 @@ public abstract class ClientBase : IMessenger
         }
     }
 
-    public Response Send(Message.Command command)
+    public async Task<Response> SendAsync(Message.Command command)
     {
         if (!IsConnected())
         {
@@ -123,10 +127,9 @@ public abstract class ClientBase : IMessenger
         try
         {
             Message message = new Message(command);
-            byte[] payload = message.Encode();
-            stream.write(payload).Wait();
+            await stream.WriteObjectAsync(message);
             log?.Information("Sent message: {Message}", message);
-            return AwaitResponse();
+            return await AwaitResponseAsync();
         }
         catch (Exception ex)
         {
@@ -135,7 +138,7 @@ public abstract class ClientBase : IMessenger
         }
     }
 
-    public IMessenger Disconnect()
+    public async Task<IMessenger> DisconnectAsync()
     {
         if (client == null)
         {
@@ -145,7 +148,8 @@ public abstract class ClientBase : IMessenger
 
         try
         {
-            client.Close();
+            // Using Task.Run here because TcpClient.Close() is synchronous
+            await Task.Run(() => client.Close());
             client = null;
             stream = null!;
             log?.Information("Disconnected from server.");
@@ -159,19 +163,16 @@ public abstract class ClientBase : IMessenger
     }
 }
 
-public abstract class Sendable<T>
+public enum Response
 {
-    public byte[] Encode() => Encoding.UTF8.GetBytes(JsonSerializer.Serialize(this));
-
-    public static T Decode(byte[] data)
-    {
-        string json = Encoding.UTF8.GetString(data);
-        return JsonSerializer.Deserialize<T>(json)
-            ?? throw new InvalidOperationException("Failed to deserialize!");
-    }
+    OK,
+    PONG,
+    ERROR,
+    TIMEOUT,
+    SERVER_BUSY,
 }
 
-public class Message : Sendable<Message>
+public class Message
 {
     public enum Command
     {
@@ -199,82 +200,48 @@ public class Message : Sendable<Message>
     public override string ToString() => Enum.GetName(typeof(Command), CommandType) ?? "Unknown";
 }
 
-public enum Response
-{
-    OK,
-    PONG,
-    ERROR,
-    TIMEOUT,
-    SERVER_BUSY,
-}
-
-public class ResponseMessage : Sendable<ResponseMessage>
-{
-    public Response Status { get; init; }
-
-    public ResponseMessage(Response status) => Status = status;
-
-    public override string ToString() => Enum.GetName(typeof(Response), Status) ?? "Unknown";
-}
-
 public class NetworkStreamAdapter : NetworkStream
 {
-    private readonly CancellationTokenSource? cancellationTokenSource;
+    private CancellationToken Token;
 
-    public NetworkStreamAdapter(
-        TcpClient client,
-        CancellationTokenSource? cancellationTokenSource = null
-    )
-        : base(client.Client)
+    public NetworkStreamAdapter(TcpClient client, CancellationToken? token = null)
+        : base(client.Client) => Token = token ?? CancellationToken.None;
+
+    // Helper method to write an object to the network stream
+    public async Task WriteObjectAsync<T>(T obj)
     {
-        this.cancellationTokenSource = cancellationTokenSource;
+        // Serialize the object to JSON
+        byte[] jsonBytes = JsonSerializer.SerializeToUtf8Bytes(obj);
+
+        // First write the length of the data
+        byte[] lengthBytes = BitConverter.GetBytes(jsonBytes.Length);
+        await base.WriteAsync(lengthBytes);
+
+        // Then write the actual data
+        await base.WriteAsync(jsonBytes);
+        await base.FlushAsync();
     }
 
-    public async Task write(byte[] payload)
+    // Helper method to read an object from the network stream
+    public async Task<T?> ReadObjectAsync<T>()
     {
-        byte[] lengthPrefix = BitConverter.GetBytes(payload.Length);
+        // Read the length prefix (4 bytes for int)
+        byte[] lengthBytes = new byte[4];
+        int bytesRead = await base.ReadAsync(lengthBytes, 0, 4, Token);
 
-        await base.WriteAsync(
-            lengthPrefix,
-            0,
-            lengthPrefix.Length,
-            cancellationTokenSource?.Token ?? default
-        );
+        if (bytesRead < 4)
+            return default; // Connection closed or error
 
-        await base.WriteAsync(
-            payload,
-            0,
-            payload.Length,
-            cancellationTokenSource?.Token ?? default
-        );
-    }
+        int length = BitConverter.ToInt32(lengthBytes, 0);
 
-    public async Task<byte[]> read()
-    {
-        byte[] lengthPrefix = new byte[sizeof(int)];
-        int bytesRead = await base.ReadAsync(
-            lengthPrefix,
-            0,
-            lengthPrefix.Length,
-            cancellationTokenSource?.Token ?? default
-        );
+        // Read the JSON data
+        byte[] jsonBytes = new byte[length];
+        bytesRead = await base.ReadAsync(jsonBytes, 0, length, Token);
 
-        if (bytesRead == 0)
-            throw new EndOfStreamException("Connection closed by remote host.");
+        if (bytesRead < length)
+            return default; // Connection closed or error
 
-        int length = BitConverter.ToInt32(lengthPrefix, 0);
-        byte[] buffer = new byte[length];
-
-        bytesRead = await base.ReadAsync(
-            buffer,
-            0,
-            length,
-            cancellationTokenSource?.Token ?? default
-        );
-
-        if (bytesRead == 0)
-            throw new EndOfStreamException("Connection closed by remote host.");
-
-        return buffer;
+        // Deserialize and return
+        return JsonSerializer.Deserialize<T>(jsonBytes);
     }
 }

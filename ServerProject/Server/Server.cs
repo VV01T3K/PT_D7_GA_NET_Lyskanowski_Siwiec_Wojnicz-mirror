@@ -1,144 +1,187 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Net;
 using System.Net.Sockets;
-using ClientProject;
-using Serilog;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace ServerProject;
 
-public class ClientHandler : ClientBase
+public class ConcurrentServer
 {
-    public ClientHandler SetLogger(ILogger? logger)
+    private readonly TcpListener _listener;
+    private readonly int _port;
+    private readonly int _maxConcurrentConnections;
+    private readonly SemaphoreSlim _connectionSemaphore;
+    private readonly CancellationTokenSource _cancellationTokenSource;
+    private readonly List<Task> _clientHandlerTasks; // To keep track of active handlers
+
+    public ConcurrentServer(string ipAddress, int port, int maxConnections)
     {
-        log = logger;
-        return this;
+        _port = port;
+        _maxConcurrentConnections = maxConnections;
+        _connectionSemaphore = new SemaphoreSlim(maxConnections, maxConnections);
+        _listener = new TcpListener(IPAddress.Parse(ipAddress), _port);
+        _cancellationTokenSource = new CancellationTokenSource();
+        _clientHandlerTasks = new List<Task>();
     }
 
-    public ClientHandler Connect(TcpClient tcpClient, CancellationTokenSource cts)
+    ~ConcurrentServer()
     {
-        client = tcpClient;
-        stream = new NetworkStreamAdapter(client, cts);
-        log?.Information("Client connected: {ClientEndpoint}", client.Client.RemoteEndPoint);
-        return this;
+        _listener.Stop();
+        _connectionSemaphore.Dispose();
+        _cancellationTokenSource.Dispose();
     }
-}
 
-public class ThreadPoolServer
-{
-    private readonly TcpListener tcpListener;
-    private readonly SemaphoreSlim clientHandlerSemaphore;
-    private readonly CancellationTokenSource cancellationTokenSource;
-    private ILogger? log;
-
-    public ThreadPoolServer(int port, int maxConcurrentHandlers, ILogger? logger = null)
+    public async Task StartAsync()
     {
-        log = logger;
-        tcpListener = new TcpListener(IPAddress.Any, port);
-        clientHandlerSemaphore = new SemaphoreSlim(maxConcurrentHandlers, maxConcurrentHandlers);
-        cancellationTokenSource = new CancellationTokenSource();
-        log?.Information(
-            "ThreadPoolServer initialized on port {Port} with max concurrent handlers {MaxConcurrentHandlers}",
-            port,
-            maxConcurrentHandlers
+        _listener.Start();
+        Console.WriteLine(
+            $"Server started on port {_port}. Max connections: {_maxConcurrentConnections}"
         );
-    }
 
-    ~ThreadPoolServer()
-    {
-        cancellationTokenSource.Cancel();
-        tcpListener.Stop();
-        clientHandlerSemaphore.Dispose();
-        cancellationTokenSource.Dispose();
-        log?.Information("ThreadPoolServer disposed.");
-    }
-
-    public ThreadPoolServer setLogger(ILogger logger)
-    {
-        log = logger;
-        return this;
-    }
-
-    public void Start()
-    {
-        tcpListener.Start();
-        log?.Information("Server started, waiting for clients...");
-
-        Task.Run(
-            async () =>
-            {
-                while (!cancellationTokenSource.Token.IsCancellationRequested)
-                {
-                    try
-                    {
-                        var client = await tcpListener.AcceptTcpClientAsync(
-                            cancellationTokenSource.Token
-                        );
-                        log?.Information(
-                            "Client connected: {ClientEndpoint}",
-                            client.Client.RemoteEndPoint
-                        );
-                        await clientHandlerSemaphore.WaitAsync(cancellationTokenSource.Token);
-                        Task.Run(() => HandleClient(client), cancellationTokenSource.Token);
-                    }
-                    catch (OperationCanceledException)
-                    {
-                        break;
-                    }
-                }
-            },
-            cancellationTokenSource.Token
-        );
-    }
-
-    private async Task HandleClient(TcpClient client)
-    {
         try
         {
-            using (client)
+            while (!_cancellationTokenSource.Token.IsCancellationRequested)
             {
-                var clientHandler = new ClientHandler().SetLogger(log);
-                clientHandler.Connect(client, cancellationTokenSource);
-                while (!cancellationTokenSource.Token.IsCancellationRequested)
+                Console.WriteLine(
+                    $"Waiting for a connection slot... Available: {_connectionSemaphore.CurrentCount}"
+                );
+                // Wait for a slot to become available
+                await _connectionSemaphore.WaitAsync(_cancellationTokenSource.Token);
+
+                Console.WriteLine("Slot acquired. Waiting for a client...");
+                // Asynchronously accept a client
+                TcpClient connectedClient = await _listener.AcceptTcpClientAsync();
+                // If cancellation was requested while waiting for a client
+                if (_cancellationTokenSource.Token.IsCancellationRequested)
                 {
-                    var message = clientHandler.AwaitMessage();
-                    if (message == null)
-                    {
-                        log?.Information(
-                            "Client disconnected: {ClientEndpoint}",
-                            client.Client.RemoteEndPoint
-                        );
-                        break;
-                    }
-
-                    log?.Information("Received message: {Message}", message);
-                    // Handle the message here
-
-                    if (message.CommandType == Message.Command.PING)
-                    {
-                        log?.Information("Sending PONG response to client.");
-                        clientHandler.Send(Response.PONG);
-                    }
-                    else
-                    {
-                        log?.Warning("Unknown command received: {Command}", message.CommandType);
-                    }
+                    connectedClient.Close();
+                    _connectionSemaphore.Release(); // Release the slot we took
+                    break;
                 }
+
+                Console.WriteLine(
+                    $"Client connected: {connectedClient.Client.RemoteEndPoint}. "
+                        + $"Active connections: {_maxConcurrentConnections - _connectionSemaphore.CurrentCount}/{_maxConcurrentConnections}"
+                );
+
+                // Handle the client in a new task, so we don't block the listener loop
+                // Pass the token so client handling can also be cancelled
+                Task clientTask = HandleClientAsync(
+                    connectedClient,
+                    _cancellationTokenSource.Token
+                );
+                _clientHandlerTasks.Add(clientTask);
+
+                // Optionally, remove completed tasks to prevent the list from growing indefinitely
+                // This is a simple cleanup; more robust cleanup might be needed for very long-running servers
+                _clientHandlerTasks.RemoveAll(t => t.IsCompleted);
             }
+        }
+        catch (OperationCanceledException)
+        {
+            // This is expected when cancellation is requested
+            Console.WriteLine("Server listening was canceled.");
         }
         catch (Exception ex)
         {
-            log?.Error(ex, "Error handling client: {Message}", ex.Message);
+            Console.WriteLine($"Error in listening loop: {ex.Message}");
         }
         finally
         {
-            clientHandlerSemaphore.Release();
-            log?.Information("Client disconnected.");
+            _listener.Stop();
+            Console.WriteLine("Server stopped listening.");
+            // Wait for all client handlers to complete
+            if (_clientHandlerTasks.Count > 0)
+            {
+                Console.WriteLine(
+                    $"Waiting for {_clientHandlerTasks.Count} client handlers to complete..."
+                );
+                await Task.WhenAll(_clientHandlerTasks);
+                Console.WriteLine("All client handlers completed.");
+            }
+            _connectionSemaphore.Dispose();
+        }
+    }
+
+    private async Task HandleClientAsync(TcpClient client, CancellationToken token)
+    {
+        try
+        {
+            using (client) // Ensure client is disposed
+            using (NetworkStream stream = client.GetStream())
+            using (StreamReader reader = new StreamReader(stream, Encoding.UTF8))
+            using (
+                StreamWriter writer = new StreamWriter(stream, Encoding.UTF8) { AutoFlush = true }
+            )
+            {
+                Console.WriteLine($"Handling client: {client.Client.RemoteEndPoint}");
+                await writer.WriteLineAsync("Welcome to the server! Type 'bye' to disconnect.");
+
+                string? line;
+                while (
+                    !token.IsCancellationRequested && (line = await reader.ReadLineAsync()) != null
+                )
+                {
+                    Console.WriteLine($"Received from {client.Client.RemoteEndPoint}: {line}");
+                    if (line.ToLowerInvariant() == "bye")
+                    {
+                        break;
+                    }
+                    await writer.WriteLineAsync($"Echo: {line}");
+                }
+            }
+        }
+        catch (IOException ex)
+        {
+            // Typically happens if client disconnects abruptly
+            Console.WriteLine($"IO Error with client {client.Client.RemoteEndPoint}: {ex.Message}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(
+                $"Error handling client {client.Client.RemoteEndPoint}: {ex.Message}"
+            );
+        }
+        finally
+        {
+            Console.WriteLine($"Client disconnected: {client.Client.RemoteEndPoint}");
+            // IMPORTANT: Release the semaphore slot
+            _connectionSemaphore.Release();
+            Console.WriteLine(
+                $"Slot released. Available: {_connectionSemaphore.CurrentCount}. "
+                    + $"Active connections: {_maxConcurrentConnections - _connectionSemaphore.CurrentCount}/{_maxConcurrentConnections}"
+            );
         }
     }
 
     public void Stop()
     {
-        cancellationTokenSource.Cancel();
-        tcpListener.Stop();
-        log?.Information("Server stop requested.");
+        Console.WriteLine("Stopping server...");
+        _cancellationTokenSource.Cancel();
+    }
+
+    public static async Task Main(string[] args)
+    {
+        // Example Usage
+        string ipAddress = "127.0.0.1"; // Listen on localhost
+        int port = 8888;
+        int maxConnections = 2; // Set your desired limit N here (2 points for this!)
+
+        ConcurrentServer server = new ConcurrentServer(ipAddress, port, maxConnections);
+
+        // Run the server
+        Task serverTask = server.StartAsync();
+
+        Console.WriteLine("Press Enter to stop the server...");
+        Console.ReadLine();
+
+        server.Stop();
+        await serverTask; // Wait for the server to shut down gracefully
+
+        Console.WriteLine("Server has shut down.");
     }
 }

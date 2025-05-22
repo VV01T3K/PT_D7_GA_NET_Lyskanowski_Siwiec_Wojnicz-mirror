@@ -29,23 +29,57 @@ public partial class ClientPanel : UserControl
         LoggerBox.ScrollToEnd();
     }
 
-    public void ConnectButton_Click(object sender, RoutedEventArgs e)
+    public async void ConnectButton_Click(object sender, RoutedEventArgs e)
     {
-        client.SetHost(ServerIpTextBox.Text).SetPort(PortTextBox.Text).Connect();
+        // Disable the button while connecting
+        var button = (Button)sender;
+        button.IsEnabled = false;
+
+        try
+        {
+            await client.SetHost(ServerIpTextBox.Text).SetPort(PortTextBox.Text).ConnectAsync();
+        }
+        finally
+        {
+            button.IsEnabled = true;
+        }
     }
 
     public void SendButton_Click(object sender, RoutedEventArgs e)
     {
-        client.Send(Message.Command.PING);
+        // This method is referenced in XAML but not used
+        PingButton_Click(sender, e);
     }
 
-    public void DisconnectButton_Click(object sender, RoutedEventArgs e)
+    public async void DisconnectButton_Click(object sender, RoutedEventArgs e)
     {
-        client.Disconnect();
+        // Disable the button while disconnecting
+        var button = (Button)sender;
+        button.IsEnabled = false;
+
+        try
+        {
+            await client.DisconnectAsync();
+        }
+        finally
+        {
+            button.IsEnabled = true;
+        }
     }
 
-    public void PingButton_Click(object sender, RoutedEventArgs e)
+    public async void PingButton_Click(object sender, RoutedEventArgs e)
     {
-        client.Send(Message.Command.PING);
+        // Disable the button while pinging
+        var button = (Button)sender;
+        button.IsEnabled = false;
+
+        try
+        {
+            await client.SendAsync(Message.Command.PING);
+        }
+        finally
+        {
+            button.IsEnabled = true;
+        }
     }
 }

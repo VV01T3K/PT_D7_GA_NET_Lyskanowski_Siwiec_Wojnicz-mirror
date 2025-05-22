@@ -28,6 +28,11 @@ public class Client : ClientBase
 
     public Client Connect()
     {
+        return ConnectAsync().GetAwaiter().GetResult();
+    }
+
+    public async Task<Client> ConnectAsync()
+    {
         if (serverIp == null || serverPort == null)
         {
             log?.Error("Server IP or port not set.");
@@ -44,7 +49,8 @@ public class Client : ClientBase
 
         try
         {
-            client = new TcpClient(serverIp, serverPort.Value);
+            client = new TcpClient();
+            await client.ConnectAsync(serverIp, serverPort.Value);
             stream = new NetworkStreamAdapter(client);
             log?.Information(
                 "Connected to server at {@ServerIp}:{@ServerPort}",

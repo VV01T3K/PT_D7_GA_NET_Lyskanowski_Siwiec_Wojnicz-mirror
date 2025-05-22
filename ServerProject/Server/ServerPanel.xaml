@@ -16,8 +16,8 @@
             FontSize="24"
             Text="Server Panel" />
         <!--  Add your server panel UI elements here  -->
-
         <Button
+            x:Name="StartServerButton"
             Width="100"
             Height="30"
             Margin="10"
@@ -32,6 +32,7 @@
             Margin="120,10,10,10"
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
+            Click="StopServerButton_Click"
             Content="Stop Server" />
 
         <TextBox
@@ -69,6 +70,7 @@
             Background="Black"
             FontFamily="Cascadia Mono, Consolas, Courier New, monospace"
             Foreground="LightGray"
+            TextChanged="LoggerBox_TextChanged"
             VerticalScrollBarVisibility="Auto" />
 
     </Grid>
