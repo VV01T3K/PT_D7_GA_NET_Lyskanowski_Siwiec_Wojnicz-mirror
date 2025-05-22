@@ -17,8 +17,13 @@ public partial class ServerPanel : UserControl
         InitializeComponent();
 
         log = new LoggerConfiguration()
-            .WriteTo.RichTextBox(LoggerBox)
-            .WriteTo.Console()
+            .WriteTo.RichTextBox(
+                LoggerBox,
+                outputTemplate: "{Timestamp:HH:mm:ss} [{Level}] {Message}{NewLine}"
+            )
+            .WriteTo.Console(
+                outputTemplate: "{Timestamp:HH:mm:ss} [{Level}] {Message}{NewLine}{Exception}"
+            )
             .CreateLogger();
 
         log.Information("ServerPanel initialized");

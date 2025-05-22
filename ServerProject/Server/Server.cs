@@ -46,23 +46,27 @@ public class ConcurrentServer
     public async Task StartAsync()
     {
         _listener.Start();
-        Console.WriteLine(
-            $"Server started on port {_port}. Max connections: {_maxConcurrentConnections}"
+        log?.Information(
+            "Server started on port {Port}. Max connections: {MaxConnections}",
+            _port,
+            _maxConcurrentConnections
         );
 
         try
         {
             while (!_cancellationTokenSource.Token.IsCancellationRequested)
             {
-                Console.WriteLine(
-                    $"Waiting for a connection slot... Available: {_connectionSemaphore.CurrentCount}"
-                );
-                // Wait for a slot to become available
+                log?.Debug(
+                    "Waiting for a connection slot... Available: {AvailableSlots}",
+                    _connectionSemaphore.CurrentCount
+                ); // Wait for a slot to become available
                 await _connectionSemaphore.WaitAsync(_cancellationTokenSource.Token);
 
-                Console.WriteLine("Slot acquired. Waiting for a client...");
+                log?.Debug("Slot acquired. Waiting for a client...");
+
                 // Asynchronously accept a client
                 TcpClient connectedClient = await _listener.AcceptTcpClientAsync();
+
                 // If cancellation was requested while waiting for a client
                 if (_cancellationTokenSource.Token.IsCancellationRequested)
                 {
@@ -71,9 +75,15 @@ public class ConcurrentServer
                     break;
                 }
 
-                Console.WriteLine(
-                    $"Client connected: {connectedClient.Client.RemoteEndPoint}. "
-                        + $"Active connections: {_maxConcurrentConnections - _connectionSemaphore.CurrentCount}/{_maxConcurrentConnections}"
+                string clientEndpoint =
+                    connectedClient.Client.RemoteEndPoint?.ToString() ?? "unknown";
+                int activeConnections =
+                    _maxConcurrentConnections - _connectionSemaphore.CurrentCount;
+                log?.Information(
+                    "Client {ClientEndpoint} connected. Active connections: {ActiveConnections}/{MaxConnections}",
+                    clientEndpoint,
+                    activeConnections,
+                    _maxConcurrentConnections
                 );
 
                 // Handle the client in a new task, so we don't block the listener loop
@@ -84,22 +94,20 @@ public class ConcurrentServer
         catch (OperationCanceledException)
         {
             // This is expected when cancellation is requested
-            Console.WriteLine("Server listening was canceled.");
+            log?.Information("Server listening was canceled.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error in listening loop: {ex.Message}");
+            log?.Error(ex, "Error in listening loop");
         }
         finally
         {
             _listener.Stop();
-            Console.WriteLine("Server stopped listening.");
+            log?.Information("Server stopped listening.");
 
             _connectionSemaphore.Dispose();
         }
     }
-
-    // ...existing code...
 
     private async Task HandleClientAsync(TcpClient client, CancellationToken token)
     {
@@ -115,10 +123,12 @@ public class ConcurrentServer
                     .SetLogger(log)
                     .SetCancellationToken(token)
                     .Connect(client);
-
                 if (clientHandler == null)
                 {
-                    Console.WriteLine("Failed to create client handler.");
+                    log?.Warning(
+                        "Failed to create client handler for {ClientEndpoint}",
+                        clientEndpoint
+                    );
                     return;
                 }
 
@@ -131,24 +141,30 @@ public class ConcurrentServer
                         var message = await clientHandler.AwaitMessageAsync();
                         if (message == null)
                         {
-                            Console.WriteLine(
-                                $"Client {clientEndpoint} disconnected or error reading message."
+                            log?.Information(
+                                "Client {ClientEndpoint} disconnected or error reading message",
+                                clientEndpoint
                             );
                             break;
                         }
 
                         // Process the message
-                        Console.WriteLine($"Received message: {message}");
-
-                        // Example response logic
+                        log?.Debug(
+                            "Received message from {ClientEndpoint}: {Message}",
+                            clientEndpoint,
+                            message
+                        ); // Example response logic
                         if (message.CommandType == Message.Command.PING)
                         {
                             await clientHandler.SendAsync(Response.PONG);
-                            Console.WriteLine("Sent PONG response.");
+                            log?.Debug("Sent PONG response to {ClientEndpoint}", clientEndpoint);
                         }
                         else if (message.CommandType == Message.Command.SHUTDOWN)
                         {
-                            Console.WriteLine("Shutdown command received. Stopping server...");
+                            log?.Information(
+                                "Shutdown command received from {ClientEndpoint}. Stopping server...",
+                                clientEndpoint
+                            );
                             Stop();
                             break;
                         }
@@ -156,15 +172,19 @@ public class ConcurrentServer
                     catch (IOException)
                     {
                         // Client disconnected during message handling
-                        Console.WriteLine(
-                            $"Client {clientEndpoint} disconnected during communication."
+                        log?.Information(
+                            "Client {ClientEndpoint} disconnected during communication",
+                            clientEndpoint
                         );
                         break;
                     }
                     catch (ObjectDisposedException)
                     {
                         // Socket was closed
-                        Console.WriteLine($"Connection to client {clientEndpoint} was closed.");
+                        log?.Information(
+                            "Connection to client {ClientEndpoint} was closed",
+                            clientEndpoint
+                        );
                         break;
                     }
                 }
@@ -173,52 +193,47 @@ public class ConcurrentServer
         catch (IOException ex)
         {
             // Typically happens if client disconnects abruptly
-            Console.WriteLine($"IO Error with client {clientEndpoint}: {ex.Message}");
+            log?.Warning(ex, "IO Error with client {ClientEndpoint}", clientEndpoint);
         }
         catch (SocketException ex)
         {
-            Console.WriteLine($"Socket error with client {clientEndpoint}: {ex.Message}");
+            log?.Warning(ex, "Socket error with client {ClientEndpoint}", clientEndpoint);
         }
         catch (ObjectDisposedException ex)
         {
-            Console.WriteLine($"Connection to client {clientEndpoint} was closed: {ex.Message}");
+            log?.Warning(ex, "Connection to client {ClientEndpoint} was closed", clientEndpoint);
         }
         catch (OperationCanceledException)
         {
-            Console.WriteLine($"Client {clientEndpoint} handling canceled.");
+            log?.Information("Client {ClientEndpoint} handling canceled", clientEndpoint);
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error handling client {clientEndpoint}: {ex.Message}");
+            log?.Error(ex, "Error handling client {ClientEndpoint}", clientEndpoint);
         }
-        // ...existing code...
         finally
         {
-            Console.WriteLine($"Client disconnected: {clientEndpoint}");
+            log?.Information("Client {ClientEndpoint} disconnected", clientEndpoint);
+
             // IMPORTANT: Release the semaphore slot
             _connectionSemaphore.Release();
-            int activeConnections = _maxConcurrentConnections - _connectionSemaphore.CurrentCount;
-            Console.WriteLine(
-                $"Connection slot released. Available slots: {_connectionSemaphore.CurrentCount}/{_maxConcurrentConnections}. "
-                    + $"Active connections: {activeConnections}"
-            );
 
-            // log?.Information(
-            //     "Client {ClientEndpoint} disconnected. Active connections: {ActiveConnections}",
-            //     clientEndpoint,
-            //     activeConnections
-            // );
-            Console.WriteLine(
-                $"Client {clientEndpoint} disconnected. Active connections: {activeConnections}"
+            // Calculate active connections AFTER releasing the semaphore
+            int activeConnections = _maxConcurrentConnections - _connectionSemaphore.CurrentCount;
+
+            log?.Information(
+                "Connection slot released for {ClientEndpoint}. Available slots: {AvailableSlots}/{MaxConnections}. Active connections: {ActiveConnections}",
+                clientEndpoint,
+                _connectionSemaphore.CurrentCount,
+                _maxConcurrentConnections,
+                activeConnections
             );
         }
-        // ...existing code...
     }
 
-    // ...existing code...
     public void Stop()
     {
-        Console.WriteLine("Stopping server...");
+        log?.Information("Stopping server...");
         _cancellationTokenSource.Cancel();
     }
 
@@ -229,17 +244,36 @@ public class ConcurrentServer
         int port = 8888;
         int maxConnections = 2; // Set your desired limit N here (2 points for this!)
 
-        ConcurrentServer server = new ConcurrentServer(ipAddress, port, maxConnections);
+        // Initialize logger
+        var logger = new LoggerConfiguration()
+            .MinimumLevel.Debug()
+            .WriteTo.Console()
+            .CreateLogger();
+
+        ConcurrentServer server = new ConcurrentServer(ipAddress, port, maxConnections).SetLogger(
+            logger
+        );
+
+        logger.Information("Server starting...");
+
+        // Create a manual reset event to wait for termination signal
+        var waitForTermination = new ManualResetEvent(false);
+
+        // Set up console cancel handler
+        Console.CancelKeyPress += (sender, e) =>
+        {
+            logger.Information("Shutdown signal received");
+            e.Cancel = true; // Prevent immediate termination
+            waitForTermination.Set();
+        };
 
         // Run the server
         Task serverTask = server.StartAsync();
 
-        Console.WriteLine("Press Enter to stop the server...");
-        Console.ReadLine();
+        // Wait for termination signal
+        waitForTermination.WaitOne();
 
         server.Stop();
         await serverTask; // Wait for the server to shut down gracefully
-
-        Console.WriteLine("Server has shut down.");
     }
 }
