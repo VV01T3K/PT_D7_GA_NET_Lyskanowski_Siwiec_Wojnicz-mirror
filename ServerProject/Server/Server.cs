@@ -18,7 +18,6 @@ public class ConcurrentServer
     private readonly int _maxConcurrentConnections;
     private readonly SemaphoreSlim _connectionSemaphore;
     private readonly CancellationTokenSource _cancellationTokenSource;
-    private readonly List<Task> _clientHandlerTasks; // To keep track of active handlers
 
     private ILogger? log;
 
@@ -29,7 +28,6 @@ public class ConcurrentServer
         _connectionSemaphore = new SemaphoreSlim(maxConnections, maxConnections);
         _listener = new TcpListener(IPAddress.Parse(ipAddress), _port);
         _cancellationTokenSource = new CancellationTokenSource();
-        _clientHandlerTasks = new List<Task>();
     }
 
     ~ConcurrentServer()
@@ -80,15 +78,7 @@ public class ConcurrentServer
 
                 // Handle the client in a new task, so we don't block the listener loop
                 // Pass the token so client handling can also be cancelled
-                Task clientTask = HandleClientAsync(
-                    connectedClient,
-                    _cancellationTokenSource.Token
-                );
-                _clientHandlerTasks.Add(clientTask);
-
-                // Optionally, remove completed tasks to prevent the list from growing indefinitely
-                // This is a simple cleanup; more robust cleanup might be needed for very long-running servers
-                _clientHandlerTasks.RemoveAll(t => t.IsCompleted);
+                _ = HandleClientAsync(connectedClient, _cancellationTokenSource.Token);
             }
         }
         catch (OperationCanceledException)
@@ -104,23 +94,21 @@ public class ConcurrentServer
         {
             _listener.Stop();
             Console.WriteLine("Server stopped listening.");
-            // Wait for all client handlers to complete
-            if (_clientHandlerTasks.Count > 0)
-            {
-                Console.WriteLine(
-                    $"Waiting for {_clientHandlerTasks.Count} client handlers to complete..."
-                );
-                await Task.WhenAll(_clientHandlerTasks);
-                Console.WriteLine("All client handlers completed.");
-            }
+
             _connectionSemaphore.Dispose();
         }
     }
 
+    // ...existing code...
+
     private async Task HandleClientAsync(TcpClient client, CancellationToken token)
     {
+        string? clientEndpoint = null;
         try
         {
+            // Safely capture the endpoint before any potential disconnection
+            clientEndpoint = client.Client?.RemoteEndPoint?.ToString() ?? "unknown client";
+
             using (client) // Ensure client is disposed
             {
                 var clientHandler = new ClientHandler()
@@ -137,27 +125,46 @@ public class ConcurrentServer
                 // Handle client messages
                 while (!token.IsCancellationRequested)
                 {
-                    // Read message from client
-                    var message = await clientHandler.AwaitMessageAsync();
-                    if (message == null)
+                    try
                     {
-                        Console.WriteLine("Client disconnected or error reading message.");
+                        // Read message from client
+                        var message = await clientHandler.AwaitMessageAsync();
+                        if (message == null)
+                        {
+                            Console.WriteLine(
+                                $"Client {clientEndpoint} disconnected or error reading message."
+                            );
+                            break;
+                        }
+
+                        // Process the message
+                        Console.WriteLine($"Received message: {message}");
+
+                        // Example response logic
+                        if (message.CommandType == Message.Command.PING)
+                        {
+                            await clientHandler.SendAsync(Response.PONG);
+                            Console.WriteLine("Sent PONG response.");
+                        }
+                        else if (message.CommandType == Message.Command.SHUTDOWN)
+                        {
+                            Console.WriteLine("Shutdown command received. Stopping server...");
+                            Stop();
+                            break;
+                        }
+                    }
+                    catch (IOException)
+                    {
+                        // Client disconnected during message handling
+                        Console.WriteLine(
+                            $"Client {clientEndpoint} disconnected during communication."
+                        );
                         break;
                     }
-
-                    // Process the message
-                    Console.WriteLine($"Received message: {message}");
-
-                    // Example response logic
-                    if (message.CommandType == Message.Command.PING)
+                    catch (ObjectDisposedException)
                     {
-                        await clientHandler.SendAsync(Response.PONG);
-                        Console.WriteLine("Sent PONG response.");
-                    }
-                    else if (message.CommandType == Message.Command.SHUTDOWN)
-                    {
-                        Console.WriteLine("Shutdown command received. Stopping server...");
-                        Stop();
+                        // Socket was closed
+                        Console.WriteLine($"Connection to client {clientEndpoint} was closed.");
                         break;
                     }
                 }
@@ -166,26 +173,49 @@ public class ConcurrentServer
         catch (IOException ex)
         {
             // Typically happens if client disconnects abruptly
-            Console.WriteLine($"IO Error with client {client.Client.RemoteEndPoint}: {ex.Message}");
+            Console.WriteLine($"IO Error with client {clientEndpoint}: {ex.Message}");
+        }
+        catch (SocketException ex)
+        {
+            Console.WriteLine($"Socket error with client {clientEndpoint}: {ex.Message}");
+        }
+        catch (ObjectDisposedException ex)
+        {
+            Console.WriteLine($"Connection to client {clientEndpoint} was closed: {ex.Message}");
+        }
+        catch (OperationCanceledException)
+        {
+            Console.WriteLine($"Client {clientEndpoint} handling canceled.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine(
-                $"Error handling client {client.Client.RemoteEndPoint}: {ex.Message}"
-            );
+            Console.WriteLine($"Error handling client {clientEndpoint}: {ex.Message}");
         }
+        // ...existing code...
         finally
         {
-            Console.WriteLine($"Client disconnected: {client.Client.RemoteEndPoint}");
+            Console.WriteLine($"Client disconnected: {clientEndpoint}");
             // IMPORTANT: Release the semaphore slot
             _connectionSemaphore.Release();
+            int activeConnections = _maxConcurrentConnections - _connectionSemaphore.CurrentCount;
             Console.WriteLine(
-                $"Slot released. Available: {_connectionSemaphore.CurrentCount}. "
-                    + $"Active connections: {_maxConcurrentConnections - _connectionSemaphore.CurrentCount}/{_maxConcurrentConnections}"
+                $"Connection slot released. Available slots: {_connectionSemaphore.CurrentCount}/{_maxConcurrentConnections}. "
+                    + $"Active connections: {activeConnections}"
+            );
+
+            // log?.Information(
+            //     "Client {ClientEndpoint} disconnected. Active connections: {ActiveConnections}",
+            //     clientEndpoint,
+            //     activeConnections
+            // );
+            Console.WriteLine(
+                $"Client {clientEndpoint} disconnected. Active connections: {activeConnections}"
             );
         }
+        // ...existing code...
     }
 
+    // ...existing code...
     public void Stop()
     {
         Console.WriteLine("Stopping server...");

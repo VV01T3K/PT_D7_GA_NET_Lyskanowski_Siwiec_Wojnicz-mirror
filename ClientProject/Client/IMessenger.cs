@@ -140,7 +140,7 @@ public abstract class ClientBase : IMessenger
 
     public async Task<IMessenger> DisconnectAsync()
     {
-        if (client == null)
+        if (!IsConnected())
         {
             log?.Warning("Client is already disconnected.");
             return this;
@@ -148,8 +148,8 @@ public abstract class ClientBase : IMessenger
 
         try
         {
-            // Using Task.Run here because TcpClient.Close() is synchronous
-            await Task.Run(() => client.Close());
+            client?.Close();
+            stream?.Close();
             client = null;
             stream = null!;
             log?.Information("Disconnected from server.");
