@@ -17,4 +17,5 @@ Mainly formatting and code analysis tools.
 
 - FluentValidation - [NuGet](https://www.nuget.org/packages/FluentValidation/) - [GitHub](https://github.com/FluentValidation/FluentValidation)
 - Serilog - [NuGet](https://www.nuget.org/packages/Serilog) - [GitHub](https://github.com/serilog/serilog)
+- Serilog.Sinks.Console - [NuGet](https://www.nuget.org/packages/Serilog.Sinks.Console) - [GitHub](https://github.com/serilog/serilog-sinks-console)
 - Serilog.Sinks.RichTextBox - [NuGet](https://www.nuget.org/packages/Serilog.Sinks.RichTextBox.Wpf) - [GitHub](https://github.com/serilog-contrib/serilog-sinks-richtextbox)

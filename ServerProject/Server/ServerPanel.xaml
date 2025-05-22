@@ -61,6 +61,16 @@
             <ListBoxItem Content="Client 3" />
         </ListBox>
 
+        <RichTextBox
+            x:Name="LoggerBox"
+            Width="300"
+            Height="200"
+            Margin="320,10,0,0"
+            Background="Black"
+            FontFamily="Cascadia Mono, Consolas, Courier New, monospace"
+            Foreground="LightGray"
+            VerticalScrollBarVisibility="Auto" />
+
     </Grid>
 
 

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Sockets;
+using Serilog;
 
 namespace ServerProject;
 
@@ -10,12 +11,20 @@ public class ThreadPoolServer
     private int maxParallelClientHandlers;
     private SemaphoreSlim clientHandlerSemaphore;
     private CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
+    private ILogger? log;
 
-    public ThreadPoolServer(int port, int maxConcurrentHandlers)
+    public ThreadPoolServer(int port, int maxConcurrentHandlers, ILogger? logger = null)
     {
+        log = logger;
         tcpListener = new TcpListener(IPAddress.Any, port);
         maxParallelClientHandlers = maxConcurrentHandlers;
         clientHandlerSemaphore = new SemaphoreSlim(maxConcurrentHandlers, maxConcurrentHandlers);
+    }
+
+    public ThreadPoolServer setLogger(ILogger logger)
+    {
+        log = logger;
+        return this;
     }
 
     public async Task StartAsync()
@@ -23,6 +32,9 @@ public class ThreadPoolServer
         try
         {
             tcpListener.Start(maxBacklog);
+            log?.Information(
+                $"Server started. Listening on port {((IPEndPoint)tcpListener.LocalEndpoint).Port}."
+            );
             Console.WriteLine(
                 $"Server started. Listening on port {((IPEndPoint)tcpListener.LocalEndpoint).Port}."
             );
