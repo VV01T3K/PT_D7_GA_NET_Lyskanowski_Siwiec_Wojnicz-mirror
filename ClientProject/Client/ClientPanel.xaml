@@ -33,23 +33,35 @@
             Margin="120,10,10,10"
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
+            Click="DisconnectButton_Click"
             Content="Disconnect" />
 
+        <Button
+            Width="100"
+            Height="30"
+            Margin="230,10,10,10"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            Click="PingButton_Click"
+            Content="Ping" />
+
         <TextBox
+            Name="ServerIpTextBox"
             Width="200"
             Height="30"
             Margin="10,50,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
-            Text="Enter Server IP" />
+            Text="localhost" />
 
         <TextBox
+            Name="PortTextBox"
             Width="200"
             Height="30"
             Margin="10,100,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
-            Text="Enter Port" />
+            Text="2137" />
 
         <ListBox
             Width="300"
@@ -58,6 +70,17 @@
             HorizontalAlignment="Left"
             VerticalAlignment="Top" />
 
+
+        <RichTextBox
+            x:Name="LoggerBox"
+            Width="300"
+            Height="200"
+            Margin="320,10,0,0"
+            Background="Black"
+            FontFamily="Cascadia Mono, Consolas, Courier New, monospace"
+            Foreground="LightGray"
+            TextChanged="LoggerBox_TextChanged"
+            VerticalScrollBarVisibility="Auto" />
 
 
     </Grid>

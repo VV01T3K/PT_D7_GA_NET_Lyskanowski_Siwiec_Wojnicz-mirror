@@ -26,9 +26,9 @@ public partial class ServerPanel : UserControl
         log.Information("ServerPanel initialized");
     }
 
-    private async void StartServerButton_Click(object sender, RoutedEventArgs e)
+    private void StartServerButton_Click(object sender, RoutedEventArgs e)
     {
         log.Information("Server started");
-        await server.StartAsync();
+        server.Start();
     }
 }
