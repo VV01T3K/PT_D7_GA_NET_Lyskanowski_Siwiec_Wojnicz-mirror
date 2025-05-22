@@ -6,6 +6,8 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using ClientProject;
+using Serilog;
 
 namespace ServerProject;
 
@@ -17,6 +19,8 @@ public class ConcurrentServer
     private readonly SemaphoreSlim _connectionSemaphore;
     private readonly CancellationTokenSource _cancellationTokenSource;
     private readonly List<Task> _clientHandlerTasks; // To keep track of active handlers
+
+    private ILogger? log;
 
     public ConcurrentServer(string ipAddress, int port, int maxConnections)
     {
@@ -33,6 +37,12 @@ public class ConcurrentServer
         _listener.Stop();
         _connectionSemaphore.Dispose();
         _cancellationTokenSource.Dispose();
+    }
+
+    public ConcurrentServer SetLogger(ILogger logger)
+    {
+        log = logger;
+        return this;
     }
 
     public async Task StartAsync()
@@ -112,26 +122,44 @@ public class ConcurrentServer
         try
         {
             using (client) // Ensure client is disposed
-            using (NetworkStream stream = client.GetStream())
-            using (StreamReader reader = new StreamReader(stream, Encoding.UTF8))
-            using (
-                StreamWriter writer = new StreamWriter(stream, Encoding.UTF8) { AutoFlush = true }
-            )
             {
-                Console.WriteLine($"Handling client: {client.Client.RemoteEndPoint}");
-                await writer.WriteLineAsync("Welcome to the server! Type 'bye' to disconnect.");
+                var clientHandler = new ClientHandler()
+                    .SetLogger(log)
+                    .SetCancellationToken(token)
+                    .Connect(client);
 
-                string? line;
-                while (
-                    !token.IsCancellationRequested && (line = await reader.ReadLineAsync()) != null
-                )
+                if (clientHandler == null)
                 {
-                    Console.WriteLine($"Received from {client.Client.RemoteEndPoint}: {line}");
-                    if (line.ToLowerInvariant() == "bye")
+                    Console.WriteLine("Failed to create client handler.");
+                    return;
+                }
+
+                // Handle client messages
+                while (!token.IsCancellationRequested)
+                {
+                    // Read message from client
+                    var message = await clientHandler.AwaitMessageAsync();
+                    if (message == null)
                     {
+                        Console.WriteLine("Client disconnected or error reading message.");
                         break;
                     }
-                    await writer.WriteLineAsync($"Echo: {line}");
+
+                    // Process the message
+                    Console.WriteLine($"Received message: {message}");
+
+                    // Example response logic
+                    if (message.CommandType == Message.Command.PING)
+                    {
+                        await clientHandler.SendAsync(Response.PONG);
+                        Console.WriteLine("Sent PONG response.");
+                    }
+                    else if (message.CommandType == Message.Command.SHUTDOWN)
+                    {
+                        Console.WriteLine("Shutdown command received. Stopping server...");
+                        Stop();
+                        break;
+                    }
                 }
             }
         }

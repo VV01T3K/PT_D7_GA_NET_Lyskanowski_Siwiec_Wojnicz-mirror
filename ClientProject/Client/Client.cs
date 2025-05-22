@@ -8,7 +8,7 @@ public class Client : ClientBase
     private string? serverIp;
     private int? serverPort;
 
-    public Client SetLogger(ILogger logger)
+    public Client SetLogger(ILogger? logger)
     {
         log = logger;
         return this;
@@ -24,11 +24,6 @@ public class Client : ClientBase
     {
         serverPort = int.Parse(port);
         return this;
-    }
-
-    public Client Connect()
-    {
-        return ConnectAsync().GetAwaiter().GetResult();
     }
 
     public async Task<Client> ConnectAsync()
