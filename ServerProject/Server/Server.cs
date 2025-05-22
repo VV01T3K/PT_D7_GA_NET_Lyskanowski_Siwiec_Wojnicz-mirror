@@ -1,24 +1,139 @@
 using System.Net;
 using System.Net.Sockets;
+using System.Threading.Tasks;
 using Serilog;
+using ServerProject.Communication;
 
 namespace ServerProject;
 
+public class ClientHandler : IMessenger
+{
+    private readonly TcpClient client;
+    private readonly NetworkStreamAdapter stream;
+    private readonly ILogger? log;
+
+    public ClientHandler(
+        TcpClient client,
+        CancellationTokenSource? cancellationTokenSource = null,
+        ILogger? logger = null
+    )
+    {
+        this.client = client;
+        this.stream = new NetworkStreamAdapter(client, cancellationTokenSource);
+        log = logger;
+    }
+
+    public bool IsConnected => client.Connected;
+
+    public Response AwaitResponse()
+    {
+        if (!IsConnected)
+            throw new InvalidOperationException("Client is not connected.");
+
+        byte[] payload = stream.read().Result;
+        Response response = Response.Decode(payload);
+        log?.Information("Received response: {Response}", response);
+        return response;
+    }
+
+    public void Send(Response response)
+    {
+        if (!IsConnected)
+            throw new InvalidOperationException("Client is not connected.");
+
+        byte[] payload = response.Encode();
+        stream.write(payload).Wait();
+        log?.Information("Sent response: {Response}", response);
+    }
+
+    public void Send(Response.Type response) => Send(new Response(response));
+
+    public Response Send(Message message)
+    {
+        if (!IsConnected)
+            throw new InvalidOperationException("Client is not connected.");
+
+        byte[] payload = message.Encode();
+        stream.write(payload).Wait();
+        log?.Information("Sent message: {Message}", message);
+        return AwaitResponse();
+    }
+
+    public Response Send(Message.Command message) => Send(new Message(message));
+
+    public Message ReceiveMessage()
+    {
+        if (!IsConnected)
+            throw new InvalidOperationException("Client is not connected.");
+
+        byte[] payload = stream.read().Result;
+        Message message = Message.Decode(payload);
+        log?.Information("Received message: {Message}", message);
+        return message;
+    }
+
+    public IMessenger Reconnect()
+    {
+        if (client.Connected)
+            return this;
+
+        client.Close();
+
+        var remoteEndPoint = client.Client.RemoteEndPoint as IPEndPoint;
+        if (remoteEndPoint == null)
+            throw new InvalidOperationException(
+                "Cannot determine remote endpoint for reconnection."
+            );
+
+        TcpClient newClient = new TcpClient();
+        newClient.Connect(remoteEndPoint.Address, remoteEndPoint.Port);
+
+        return new ClientHandler(newClient, null, log);
+    }
+
+    public IMessenger Disconnect()
+    {
+        if (client.Connected)
+        {
+            client.Close();
+            log?.Information("Client disconnected.");
+        }
+        else
+        {
+            log?.Warning("Client already disconnected.");
+        }
+
+        return this;
+    }
+}
+
 public class ThreadPoolServer
 {
-    private TcpListener tcpListener;
-    private int maxBacklog = 100;
-    private int maxParallelClientHandlers;
-    private SemaphoreSlim clientHandlerSemaphore;
-    private CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
+    private readonly TcpListener tcpListener;
+    private readonly SemaphoreSlim clientHandlerSemaphore;
+    private readonly CancellationTokenSource cancellationTokenSource;
     private ILogger? log;
 
     public ThreadPoolServer(int port, int maxConcurrentHandlers, ILogger? logger = null)
     {
         log = logger;
         tcpListener = new TcpListener(IPAddress.Any, port);
-        maxParallelClientHandlers = maxConcurrentHandlers;
         clientHandlerSemaphore = new SemaphoreSlim(maxConcurrentHandlers, maxConcurrentHandlers);
+        cancellationTokenSource = new CancellationTokenSource();
+        log?.Information(
+            "ThreadPoolServer initialized on port {Port} with max concurrent handlers {MaxConcurrentHandlers}",
+            port,
+            maxConcurrentHandlers
+        );
+    }
+
+    ~ThreadPoolServer()
+    {
+        cancellationTokenSource.Cancel();
+        tcpListener.Stop();
+        clientHandlerSemaphore.Dispose();
+        cancellationTokenSource.Dispose();
+        log?.Information("ThreadPoolServer disposed.");
     }
 
     public ThreadPoolServer setLogger(ILogger logger)
@@ -31,15 +146,7 @@ public class ThreadPoolServer
     {
         try
         {
-            tcpListener.Start(maxBacklog);
-            log?.Information(
-                $"Server started. Listening on port {((IPEndPoint)tcpListener.LocalEndpoint).Port}."
-            );
-            Console.WriteLine(
-                $"Server started. Listening on port {((IPEndPoint)tcpListener.LocalEndpoint).Port}."
-            );
-            Console.WriteLine($"Max OS backlog: {maxBacklog}");
-            Console.WriteLine($"Max parallel client handlers: {maxParallelClientHandlers}");
+            tcpListener.Start(); // Removed backlog
 
             while (!cancellationTokenSource.IsCancellationRequested)
             {
@@ -48,9 +155,37 @@ public class ThreadPoolServer
                     TcpClient client = await tcpListener.AcceptTcpClientAsync();
                     Console.WriteLine("Client connected.");
 
-                    await clientHandlerSemaphore.WaitAsync(cancellationTokenSource.Token);
-
-                    Task.Run(() => HandleClientAsync(client), cancellationTokenSource.Token);
+                    // Try to acquire a slot without waiting
+                    if (await clientHandlerSemaphore.WaitAsync(0, cancellationTokenSource.Token))
+                    {
+                        Task.Run(() => HandleClientAsync(client), cancellationTokenSource.Token);
+                    }
+                    else
+                    {
+                        // Inform client that server is busy
+                        try
+                        {
+                            using (NetworkStream stream = client.GetStream())
+                            {
+                                string busyMsg = "Server busy. Try again later.";
+                                byte[] response = System.Text.Encoding.ASCII.GetBytes(busyMsg);
+                                await stream.WriteAsync(
+                                    response,
+                                    0,
+                                    response.Length,
+                                    cancellationTokenSource.Token
+                                );
+                            }
+                        }
+                        catch
+                        { /* Ignore exceptions when sending busy message */
+                        }
+                        finally
+                        {
+                            client.Close();
+                        }
+                        Console.WriteLine("Server busy. Connection refused.");
+                    }
                 }
                 catch (OperationCanceledException)
                 {
