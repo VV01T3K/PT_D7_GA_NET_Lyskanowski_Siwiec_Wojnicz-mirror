@@ -9,13 +9,14 @@ public interface IMessenger
 {
     bool IsConnected { get; }
 
+    Response AwaitResponse();
+    Message ReceiveMessage();
+
     void Send(Response response);
     void Send(Response.Type response);
-    Response AwaitResponse();
 
     Response Send(Message message);
     Response Send(Message.Command message);
-    Message ReceiveMessage();
 
     IMessenger Reconnect();
     IMessenger Disconnect();
@@ -44,15 +45,30 @@ public class NetworkStreamAdapter : NetworkStream
     {
         byte[] lengthPrefix = BitConverter.GetBytes(payload.Length);
 
-        await base.WriteAsync(lengthPrefix, 0, lengthPrefix.Length);
+        await base.WriteAsync(
+            lengthPrefix,
+            0,
+            lengthPrefix.Length,
+            cancellationTokenSource?.Token ?? default
+        );
 
-        await base.WriteAsync(payload, 0, payload.Length);
+        await base.WriteAsync(
+            payload,
+            0,
+            payload.Length,
+            cancellationTokenSource?.Token ?? default
+        );
     }
 
     public async Task<byte[]> read()
     {
         byte[] lengthPrefix = new byte[sizeof(int)];
-        int bytesRead = await base.ReadAsync(lengthPrefix, 0, lengthPrefix.Length);
+        int bytesRead = await base.ReadAsync(
+            lengthPrefix,
+            0,
+            lengthPrefix.Length,
+            cancellationTokenSource?.Token ?? default
+        );
 
         if (bytesRead == 0)
             throw new EndOfStreamException("Connection closed by remote host.");
@@ -60,7 +76,12 @@ public class NetworkStreamAdapter : NetworkStream
         int length = BitConverter.ToInt32(lengthPrefix, 0);
         byte[] buffer = new byte[length];
 
-        bytesRead = await base.ReadAsync(buffer, 0, length);
+        bytesRead = await base.ReadAsync(
+            buffer,
+            0,
+            length,
+            cancellationTokenSource?.Token ?? default
+        );
 
         if (bytesRead == 0)
             throw new EndOfStreamException("Connection closed by remote host.");

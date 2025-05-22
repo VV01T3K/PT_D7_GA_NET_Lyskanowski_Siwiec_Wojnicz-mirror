@@ -1,5 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
+using Serilog;
+using ServerProject.Communication;
 
 namespace ClientProject;
 
@@ -8,16 +10,32 @@ namespace ClientProject;
 /// </summary>
 public partial class ClientPanel : UserControl
 {
+    private Client client;
+
     public ClientPanel()
     {
         InitializeComponent();
     }
 
-    public async void ConnectButton_Click(object sender, RoutedEventArgs e)
+    public void ConnectButton_Click(object sender, RoutedEventArgs e)
     {
-        SimpleClient client = new SimpleClient("127.0.0.1", 2137);
-        string message = "Hello, Server!";
-        await client.ConnectAndSendAsync(message);
-        MessageBox.Show("Message sent!");
+        client = new Client(
+            "localhost",
+            2137,
+            new LoggerConfiguration().WriteTo.Console().CreateLogger()
+        );
+    }
+
+    public void SendButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (client.IsConnected)
+        {
+            var res = client.Send(new Message(Message.Command.PING));
+            MessageBox.Show($"Response: {res}");
+        }
+        else
+        {
+            MessageBox.Show("Client is not connected.");
+        }
     }
 }
