@@ -1,5 +1,8 @@
-﻿using System.Windows;
+﻿using System;
+using System.Collections.ObjectModel;
+using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using Serilog;
 
 namespace ServerProject;
@@ -9,8 +12,9 @@ namespace ServerProject;
 /// </summary>
 public partial class ServerPanel : UserControl
 {
-    private readonly ConcurrentServer server = new ConcurrentServer(2137, 5);
+    private Server? server;
     private readonly ILogger log;
+    private ObservableCollection<string> activeClients = new ObservableCollection<string>();
 
     public ServerPanel()
     {
@@ -26,7 +30,15 @@ public partial class ServerPanel : UserControl
             )
             .CreateLogger();
 
-        server.SetLogger(log);
+        PortTextBox.Text = "2137";
+        MaxConnectionsTextBox.Text = "5";
+
+        ClientsListBox.ItemsSource = activeClients;
+
+        StatusIndicator.Fill = Brushes.Red;
+        StatusText.Text = "Stopped";
+
+        StopServerButton.IsEnabled = false;
     }
 
     private void LoggerBox_TextChanged(object sender, TextChangedEventArgs e)
@@ -36,14 +48,69 @@ public partial class ServerPanel : UserControl
 
     private async void StartServerButton_Click(object sender, RoutedEventArgs e)
     {
+        // Validate inputs
+        if (!int.TryParse(PortTextBox.Text, out int port))
+        {
+            MessageBox.Show(
+                "Please enter a valid port number.",
+                "Invalid Port",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error
+            );
+            return;
+        }
+
+        if (
+            !int.TryParse(MaxConnectionsTextBox.Text, out int maxConnections)
+            || maxConnections <= 0
+        )
+        {
+            MessageBox.Show(
+                "Please enter a valid number of maximum connections.",
+                "Invalid Max Connections",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error
+            );
+            return;
+        }
+
+        var button = (Button)sender;
+        button.IsEnabled = false;
         StartServerButton.IsEnabled = false;
-        await server.StartAsync();
-        StartServerButton.IsEnabled = true;
+
+        try
+        {
+            server = new Server(port, maxConnections);
+            server.SetLogger(log);
+
+            StatusIndicator.Fill = Brushes.Green;
+            StatusText.Text = $"Running on port {port}";
+            StopServerButton.IsEnabled = true;
+
+            await server.StartAsync();
+        }
+        catch (Exception ex)
+        {
+            log.Error(ex, "Failed to start server");
+            UpdateServerStoppedUI();
+        }
     }
 
     private void StopServerButton_Click(object sender, RoutedEventArgs e)
     {
-        server.Stop();
-        StartServerButton.IsEnabled = true;
+        if (server != null)
+        {
+            server.Stop();
+            UpdateServerStoppedUI();
+            activeClients.Clear();
+        }
+    }
+
+    private void UpdateServerStoppedUI()
+    {
+        this.StartServerButton.IsEnabled = true;
+        StopServerButton.IsEnabled = false;
+        StatusIndicator.Fill = Brushes.Red;
+        StatusText.Text = "Stopped";
     }
 }

@@ -38,6 +38,7 @@ public partial class ClientPanel : UserControl
     {
         var button = (Button)sender;
         button.IsEnabled = false;
+        ConnectButton.IsEnabled = false;
 
         try
         {
@@ -45,14 +46,17 @@ public partial class ClientPanel : UserControl
         }
         finally
         {
-            button.IsEnabled = true;
+            button.IsEnabled = !client.IsConnected();
         }
+
+        UpdateUi();
     }
 
     public async void DisconnectButton_Click(object sender, RoutedEventArgs e)
     {
         var button = (Button)sender;
         button.IsEnabled = false;
+        PingButton.IsEnabled = false;
 
         try
         {
@@ -60,7 +64,7 @@ public partial class ClientPanel : UserControl
         }
         finally
         {
-            button.IsEnabled = true;
+            UpdateUi();
         }
     }
 
@@ -75,7 +79,25 @@ public partial class ClientPanel : UserControl
         }
         finally
         {
-            button.IsEnabled = true;
+            UpdateUi();
+        }
+    }
+
+    public void UpdateUi()
+    {
+        DisconnectButton.IsEnabled = client.IsConnected();
+        PingButton.IsEnabled = client.IsConnected();
+        ConnectButton.IsEnabled = !client.IsConnected();
+
+        if (client.IsConnected())
+        {
+            StatusIndicator.Fill = System.Windows.Media.Brushes.Green;
+            StatusText.Text = "Connected";
+        }
+        else
+        {
+            StatusIndicator.Fill = System.Windows.Media.Brushes.Red;
+            StatusText.Text = "Disconnected";
         }
     }
 }

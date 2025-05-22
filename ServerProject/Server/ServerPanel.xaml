@@ -8,72 +8,130 @@
     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d">
-
     <Grid>
-        <TextBlock
-            HorizontalAlignment="Center"
-            VerticalAlignment="Center"
-            FontSize="24"
-            Text="Server Panel" />
-        <!--  Add your server panel UI elements here  -->
-        <Button
-            x:Name="StartServerButton"
-            Width="100"
-            Height="30"
-            Margin="10"
-            HorizontalAlignment="Left"
-            VerticalAlignment="Top"
-            Click="StartServerButton_Click"
-            Content="Start Server" />
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="2*" />
+        </Grid.ColumnDefinitions>
 
-        <Button
-            Width="100"
-            Height="30"
-            Margin="120,10,10,10"
-            HorizontalAlignment="Left"
-            VerticalAlignment="Top"
-            Click="StopServerButton_Click"
-            Content="Stop Server" />
+        <StackPanel Grid.Column="0" Margin="10">
+            <TextBlock
+                Margin="0,0,0,20"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                FontSize="24"
+                FontWeight="Bold"
+                Text="Server Panel" />
 
-        <TextBox
-            Width="200"
-            Height="30"
-            Margin="10,50,0,0"
-            HorizontalAlignment="Left"
-            VerticalAlignment="Top"
-            Text="Enter IP Address" />
+            <GroupBox
+                Margin="0,0,0,10"
+                Padding="5"
+                Header="Server Settings">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
 
-        <TextBox
-            Width="200"
-            Height="30"
-            Margin="10,100,0,0"
-            HorizontalAlignment="Left"
-            VerticalAlignment="Top"
-            Text="Enter Port" />
+                    <TextBlock
+                        Grid.Row="0"
+                        Grid.Column="0"
+                        Margin="0,0,5,5"
+                        VerticalAlignment="Center"
+                        Text="Port:" />
+                    <TextBox
+                        x:Name="PortTextBox"
+                        Grid.Row="0"
+                        Grid.Column="1"
+                        Margin="0,0,0,5"
+                        Text="2137" />
 
-        <ListBox
-            Width="300"
-            Height="200"
-            Margin="10,150,0,0"
-            HorizontalAlignment="Left"
-            VerticalAlignment="Top">
-            <ListBoxItem Content="Client 1" />
-            <ListBoxItem Content="Client 2" />
-            <ListBoxItem Content="Client 3" />
-        </ListBox>
+                    <TextBlock
+                        Grid.Row="1"
+                        Grid.Column="0"
+                        Margin="0,0,5,0"
+                        VerticalAlignment="Center"
+                        Text="Max Connections:" />
+                    <TextBox
+                        x:Name="MaxConnectionsTextBox"
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        Text="5" />
+                </Grid>
+            </GroupBox>
+
+            <UniformGrid Margin="0,10,0,0" Rows="1">
+                <Button
+                    x:Name="StartServerButton"
+                    Height="30"
+                    Margin="5"
+                    Click="StartServerButton_Click"
+                    Content="Start Server" />
+
+                <Button
+                    x:Name="StopServerButton"
+                    Height="30"
+                    Margin="5"
+                    Click="StopServerButton_Click"
+                    Content="Stop Server"
+                    IsEnabled="False" />
+            </UniformGrid>
+
+            <Border
+                Margin="0,15,0,0"
+                Padding="5"
+                BorderBrush="Gray"
+                BorderThickness="1">
+                <StackPanel>
+                    <TextBlock FontWeight="SemiBold" Text="Server Status:" />
+                    <Grid Margin="0,5,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Ellipse
+                            x:Name="StatusIndicator"
+                            Width="15"
+                            Height="15"
+                            Margin="0,0,5,0"
+                            Fill="Red" />
+                        <TextBlock
+                            x:Name="StatusText"
+                            Grid.Column="1"
+                            Text="Stopped" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <GroupBox
+                Margin="0,15,0,0"
+                Padding="5"
+                Header="Active Clients">
+                <ListBox x:Name="ClientsListBox" Height="120" />
+            </GroupBox>
+        </StackPanel>
 
         <RichTextBox
             x:Name="LoggerBox"
-            Width="300"
-            Height="200"
-            Margin="320,10,0,0"
+            Grid.Column="1"
+            Margin="10"
             Background="Black"
             FontFamily="Cascadia Mono, Consolas, Courier New, monospace"
             Foreground="LightGray"
+            HorizontalScrollBarVisibility="Auto"
+            IsReadOnly="True"
             TextChanged="LoggerBox_TextChanged"
-            VerticalScrollBarVisibility="Auto" />
-
+            VerticalScrollBarVisibility="Auto">
+            <FlowDocument>
+                <Paragraph>
+                    <Run Text="Log messages will appear here." />
+                    <LineBreak />
+                </Paragraph>
+            </FlowDocument>        
+        </RichTextBox>
     </Grid>
-
-
 </UserControl>

@@ -9,79 +9,131 @@
     d:DesignWidth="800"
     mc:Ignorable="d">
     <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="2*" />
+        </Grid.ColumnDefinitions>
 
-        <TextBlock
-            HorizontalAlignment="Center"
-            VerticalAlignment="Center"
-            FontSize="24"
-            Text="Client Panel" />
+        <StackPanel Grid.Column="0" Margin="10">
+            <TextBlock
+                Margin="0,0,0,20"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                FontSize="24"
+                FontWeight="Bold"
+                Text="Client Panel" />
 
-        <!--  Add your client panel UI elements here  -->
+            <GroupBox
+                Margin="0,0,0,10"
+                Padding="5"
+                Header="Connection Settings">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
 
-        <Button
-            Width="100"
-            Height="30"
-            Margin="10"
-            HorizontalAlignment="Left"
-            VerticalAlignment="Top"
-            Click="ConnectButton_Click"
-            Content="Connect" />
+                    <TextBlock
+                        Grid.Row="0"
+                        Grid.Column="0"
+                        Margin="0,0,5,5"
+                        VerticalAlignment="Center"
+                        Text="Server IP:" />
+                    <TextBox
+                        Name="ServerIpTextBox"
+                        Grid.Row="0"
+                        Grid.Column="1"
+                        Margin="0,0,0,5"
+                        Text="localhost" />
 
-        <Button
-            Width="100"
-            Height="30"
-            Margin="120,10,10,10"
-            HorizontalAlignment="Left"
-            VerticalAlignment="Top"
-            Click="DisconnectButton_Click"
-            Content="Disconnect" />
+                    <TextBlock
+                        Grid.Row="1"
+                        Grid.Column="0"
+                        Margin="0,0,5,0"
+                        VerticalAlignment="Center"
+                        Text="Port:" />
+                    <TextBox
+                        Name="PortTextBox"
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        Text="2137" />
+                </Grid>
+            </GroupBox>
 
-        <Button
-            Width="100"
-            Height="30"
-            Margin="230,10,10,10"
-            HorizontalAlignment="Left"
-            VerticalAlignment="Top"
-            Click="PingButton_Click"
-            Content="Ping" />
+            <UniformGrid Margin="0,10,0,0" Rows="1">
+                <Button
+                    x:Name="ConnectButton"
+                    Height="30"
+                    Margin="5"
+                    Click="ConnectButton_Click"
+                    Content="Connect" />
 
-        <TextBox
-            Name="ServerIpTextBox"
-            Width="200"
-            Height="30"
-            Margin="10,50,0,0"
-            HorizontalAlignment="Left"
-            VerticalAlignment="Top"
-            Text="localhost" />
+                <Button
+                    x:Name="DisconnectButton"
+                    Height="30"
+                    Margin="5"
+                    Click="DisconnectButton_Click"
+                    Content="Disconnect"
+                    IsEnabled="False" />
 
-        <TextBox
-            Name="PortTextBox"
-            Width="200"
-            Height="30"
-            Margin="10,100,0,0"
-            HorizontalAlignment="Left"
-            VerticalAlignment="Top"
-            Text="2137" />
+                <Button
+                    x:Name="PingButton"
+                    Height="30"
+                    Margin="5"
+                    Click="PingButton_Click"
+                    Content="Ping"
+                    IsEnabled="False" />
+            </UniformGrid>
 
-        <ListBox
-            Width="300"
-            Height="200"
-            Margin="10,150,0,0"
-            HorizontalAlignment="Left"
-            VerticalAlignment="Top" />
-
+            <Border
+                Margin="0,15,0,0"
+                Padding="5"
+                BorderBrush="Gray"
+                BorderThickness="1">
+                <StackPanel>
+                    <TextBlock FontWeight="SemiBold" Text="Connection Status:" />
+                    <Grid Margin="0,5,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Ellipse
+                            x:Name="StatusIndicator"
+                            Width="15"
+                            Height="15"
+                            Margin="0,0,5,0"
+                            Fill="Red" />
+                        <TextBlock
+                            x:Name="StatusText"
+                            Grid.Column="1"
+                            Text="Disconnected" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
 
         <RichTextBox
             x:Name="LoggerBox"
-            Width="300"
-            Height="200"
-            Margin="320,10,0,0"
+            Grid.Column="1"
+            Margin="10"
             Background="Black"
             FontFamily="Cascadia Mono, Consolas, Courier New, monospace"
             Foreground="LightGray"
+            HorizontalScrollBarVisibility="Auto"
+            IsReadOnly="True"
             TextChanged="LoggerBox_TextChanged"
-            VerticalScrollBarVisibility="Auto" />
-
+            VerticalScrollBarVisibility="Auto">
+            <FlowDocument>
+                <Paragraph>
+                    <Run Text="Log messages will appear here." />
+                    <LineBreak />
+                </Paragraph>
+            </FlowDocument>
+        </RichTextBox>
 
     </Grid>
 </UserControl>

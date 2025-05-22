@@ -6,25 +6,25 @@ using Serilog;
 
 namespace ServerProject;
 
-public class ConcurrentServer
+public class Server
 {
-    private readonly int _port;
-    private readonly int _maxConnections;
-    private readonly SemaphoreSlim _connectionSemaphore;
-    private TcpListener? _listener;
-    private CancellationTokenSource? _cts;
+    private readonly int Port;
+    private readonly int MaxConnections;
+    private readonly SemaphoreSlim ConnectionSemaphore;
+    private TcpListener? Listener;
+    private CancellationTokenSource? Cts;
     private ILogger? log;
-    private readonly List<TcpClient> _activeClients = new();
+    private readonly List<TcpClient> ActiveClients = new();
 
-    public ConcurrentServer(int port, int maxConnections)
+    public Server(int port, int maxConnections)
     {
-        _port = port;
-        _maxConnections = maxConnections;
-        _connectionSemaphore = new SemaphoreSlim(maxConnections, maxConnections);
-        _cts = new CancellationTokenSource();
+        Port = port;
+        MaxConnections = maxConnections;
+        ConnectionSemaphore = new SemaphoreSlim(maxConnections, maxConnections);
+        Cts = new CancellationTokenSource();
     }
 
-    public ConcurrentServer SetLogger(ILogger logger)
+    public Server SetLogger(ILogger logger)
     {
         log = logger;
         return this;
@@ -32,31 +32,31 @@ public class ConcurrentServer
 
     public async Task StartAsync()
     {
-        if (_cts == null || _cts.IsCancellationRequested)
+        if (Cts == null || Cts.IsCancellationRequested)
         {
-            _cts?.Dispose();
-            _cts = new CancellationTokenSource();
+            Cts?.Dispose();
+            Cts = new CancellationTokenSource();
         }
 
-        if (_listener == null)
+        if (Listener == null)
         {
-            _listener = new TcpListener(IPAddress.Any, _port);
+            Listener = new TcpListener(IPAddress.Any, Port);
         }
 
         try
         {
-            _listener?.Dispose();
-            _listener = new TcpListener(IPAddress.Any, _port);
-            _listener.Start();
+            Listener?.Dispose();
+            Listener = new TcpListener(IPAddress.Any, Port);
+            Listener.Start();
             log?.Information(
                 "Server started on port {Port}. Max connections: {MaxConnections}",
-                _port,
-                _maxConnections
+                Port,
+                MaxConnections
             );
         }
         catch (SocketException ex)
         {
-            log?.Error(ex, "Failed to start server on port {Port}: {Message}", _port, ex.Message);
+            log?.Error(ex, "Failed to start server on port {Port}: {Message}", Port, ex.Message);
             return;
         }
 
@@ -70,26 +70,26 @@ public class ConcurrentServer
         }
         finally
         {
-            _listener?.Stop();
+            Listener?.Stop();
             log?.Information("Server stopped listening.");
         }
     }
 
     private async Task AcceptClientsAsync()
     {
-        while (_cts != null && !_cts.Token.IsCancellationRequested)
+        while (Cts != null && !Cts.Token.IsCancellationRequested)
         {
             try
             {
-                await _connectionSemaphore.WaitAsync(_cts.Token);
-                var acceptTask = _listener!.AcceptTcpClientAsync();
-                var timeoutTask = Task.Delay(1000, _cts.Token);
+                await ConnectionSemaphore.WaitAsync(Cts.Token);
+                var acceptTask = Listener!.AcceptTcpClientAsync();
+                var timeoutTask = Task.Delay(1000, Cts.Token);
 
                 var completedTask = await Task.WhenAny(acceptTask, timeoutTask);
 
-                if (_cts.Token.IsCancellationRequested)
+                if (Cts.Token.IsCancellationRequested)
                 {
-                    _connectionSemaphore.Release();
+                    ConnectionSemaphore.Release();
                     break;
                 }
 
@@ -106,15 +106,15 @@ public class ConcurrentServer
                     log?.Information(
                         "Client {Endpoint} connected. Active: {Active}/{Max}",
                         endpoint,
-                        _maxConnections - _connectionSemaphore.CurrentCount,
-                        _maxConnections
+                        MaxConnections - ConnectionSemaphore.CurrentCount,
+                        MaxConnections
                     );
 
                     _ = ProcessClientAsync(client, endpoint);
                 }
                 else
                 {
-                    _connectionSemaphore.Release();
+                    ConnectionSemaphore.Release();
                 }
             }
             catch (OperationCanceledException)
@@ -130,7 +130,7 @@ public class ConcurrentServer
             catch (Exception ex)
             {
                 log?.Error(ex, "Error while accepting client connections");
-                _connectionSemaphore.Release();
+                ConnectionSemaphore.Release();
             }
         }
     }
@@ -139,16 +139,16 @@ public class ConcurrentServer
     {
         try
         {
-            lock (_activeClients)
+            lock (ActiveClients)
             {
-                _activeClients.Add(client);
+                ActiveClients.Add(client);
             }
 
             using (client)
             {
                 var handler = new ClientHandler()
                     .SetLogger(log)
-                    .SetCancellationToken(_cts?.Token ?? CancellationToken.None)
+                    .SetCancellationToken(Cts?.Token ?? CancellationToken.None)
                     .Connect(client);
 
                 await HandleClientMessagesAsync(handler, endpoint);
@@ -160,19 +160,19 @@ public class ConcurrentServer
         }
         finally
         {
-            lock (_activeClients)
+            lock (ActiveClients)
             {
-                _activeClients.Remove(client);
+                ActiveClients.Remove(client);
             }
 
-            _connectionSemaphore.Release();
+            ConnectionSemaphore.Release();
 
-            if (!(_cts?.Token.IsCancellationRequested) ?? false)
+            if (!(Cts?.Token.IsCancellationRequested) ?? false)
                 log?.Information(
                     "Client {Endpoint} disconnected. Available slots: {Slots}/{Max}",
                     endpoint,
-                    Math.Min(_connectionSemaphore.CurrentCount + 1, _maxConnections),
-                    _maxConnections
+                    Math.Min(ConnectionSemaphore.CurrentCount + 1, MaxConnections),
+                    MaxConnections
                 );
         }
     }
@@ -181,7 +181,7 @@ public class ConcurrentServer
     {
         try
         {
-            while (_cts != null && !_cts.Token.IsCancellationRequested)
+            while (Cts != null && !Cts.Token.IsCancellationRequested)
             {
                 try
                 {
@@ -224,13 +224,13 @@ public class ConcurrentServer
     {
         log?.Information("Server stopping...");
 
-        _cts?.Cancel();
+        Cts?.Cancel();
 
         try
         {
-            _listener?.Stop();
+            Listener?.Stop();
 
-            _listener = null;
+            Listener = null;
         }
         catch (Exception ex)
         {
