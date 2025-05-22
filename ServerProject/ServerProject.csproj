@@ -7,6 +7,6 @@
     <UseWPF>true</UseWPF>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\GUI_Application\GUI_Application.csproj" />
+    <ProjectReference Include="..\MainProject\MainProject.csproj" />
   </ItemGroup>
 </Project>
