@@ -17,6 +17,8 @@ public partial class ClientPanel : UserControl, INotifyPropertyChanged
 {
     private Client client;
     private ILogger log;
+    private bool isPingInProgress = false;
+    private bool isRequestInProgress = false;
 
     private NumericObject _numericObject = new NumericObject(1, 2, 3);
     public NumericObject NumObject
@@ -145,6 +147,8 @@ public partial class ClientPanel : UserControl, INotifyPropertyChanged
     {
         var button = (Button)sender;
         button.IsEnabled = false;
+        RequestCommandButton.IsEnabled = false;
+        isPingInProgress = true;
 
         try
         {
@@ -152,58 +156,74 @@ public partial class ClientPanel : UserControl, INotifyPropertyChanged
         }
         finally
         {
+            isPingInProgress = false;
             UpdateUi();
         }
     }
 
-    private async void SendCommandButton_Click(object sender, RoutedEventArgs e)
+    private async void RequestCommandButton_Click(object sender, RoutedEventArgs e)
     {
         log.Information(
-            "SendCommandButton_Click: SelectedFieldName: {SelectedFieldName}, SelectedCommandIndex: {SelectedCommandIndex}",
+            "RequestCommandButton_Click: SelectedFieldName: {SelectedFieldName}, SelectedCommandIndex: {SelectedCommandIndex}",
             SelectedFieldName,
             SelectedCommandIndex
         );
 
-        var msg = new Message(
-            SelectedCommandIndex == 0 ? Message.Command.INCREMENT : Message.Command.DECREMENT,
-            new Tuple<NumericObject, string>(NumObject, SelectedFieldName)
-        );
+        var button = (Button)sender;
+        button.IsEnabled = false;
+        PingButton.IsEnabled = false;
+        isRequestInProgress = true;
 
-        var response = await client.SendAsync(msg);
-
-        if (response is not Response.OK)
+        try
         {
-            log.Error("Error sending command: {Response}", response);
-            return;
+            var msg = new Message(
+                SelectedCommandIndex == 0 ? Message.Command.INCREMENT : Message.Command.DECREMENT,
+                new Tuple<NumericObject, string>(NumObject, SelectedFieldName)
+            );
+
+            var response = await client.SendAsync(msg);
+
+            if (response is not Response.OK)
+            {
+                log.Error("Error sending command: {Response}", response);
+                return;
+            }
+
+            var message = await client.AwaitMessageAsync();
+
+            if (
+                message is not Message
+                || message.CommandType is not Message.Command.SHOW_DIFF
+                || message.Payload is not NumericObject payload
+            )
+            {
+                await client.SendAsync(Response.ERROR);
+                return;
+            }
+
+            await client.SendAsync(Response.OK);
+
+            var strDiff = NumObject.GetDiff(payload);
+            NumObject = payload;
+
+            log.Information("Diff: {Diff}", strDiff);
         }
-
-        var message = await client.AwaitMessageAsync();
-
-        if (
-            message is not Message
-            || message.CommandType is not Message.Command.SHOW_DIFF
-            || message.Payload is not NumericObject payload
-        )
+        finally
         {
-            await client.SendAsync(Response.ERROR);
-            return;
+            isRequestInProgress = false;
+            UpdateUi();
         }
-
-        await client.SendAsync(Response.OK);
-
-        var strDiff = NumObject.GetDiff(payload);
-        NumObject = payload;
-
-        log.Information("Diff: {Diff}", strDiff);
     }
 
     public void UpdateUi()
     {
-        DisconnectButton.IsEnabled = client.IsConnected();
-        PingButton.IsEnabled = client.IsConnected();
-        ConnectButton.IsEnabled = !client.IsConnected();
+        bool isConnected = client.IsConnected();
+        DisconnectButton.IsEnabled = isConnected;
+        PingButton.IsEnabled = isConnected && !isRequestInProgress;
+        RequestCommandButton.IsEnabled = isConnected && !isPingInProgress && !isRequestInProgress;
+        ConnectButton.IsEnabled = !isConnected;
 
-        if (client.IsConnected())
+        if (isConnected)
         {
             StatusIndicator.Fill = System.Windows.Media.Brushes.Green;
             StatusText.Text = "Connected";

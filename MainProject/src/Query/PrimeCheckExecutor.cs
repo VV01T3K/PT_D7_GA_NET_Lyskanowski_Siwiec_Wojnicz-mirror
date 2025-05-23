@@ -14,7 +14,6 @@ public class PrimeCheckExecutor : IConsumerQuery
         var isPrime = true;
         for (ulong i = 2; i < n; i++)
             if (n % i != 0)
-                // Console.WriteLine($"Liczba {n} ma dzielnik {i}");
                 isPrime = false;
 
         Console.WriteLine("Koniec");

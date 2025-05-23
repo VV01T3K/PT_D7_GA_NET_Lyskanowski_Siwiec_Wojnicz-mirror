@@ -49,7 +49,6 @@ public partial class ServerPanel : UserControl
 
     private async void StartServerButton_Click(object sender, RoutedEventArgs e)
     {
-        // Validate inputs
         if (!int.TryParse(PortTextBox.Text, out int port))
         {
             MessageBox.Show(

@@ -146,10 +146,11 @@
                             SelectedItem="{Binding SelectedFieldName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                     </StackPanel>
                     <Button
-                        x:Name="SendCommandButton"
+                        x:Name="RequestCommandButton"
                         Height="30"
-                        Click="SendCommandButton_Click"
-                        Content="Request Change Command" />
+                        Click="RequestCommandButton_Click"
+                        Content="Request Change Command"
+                        IsEnabled="False" />
                 </StackPanel>
             </GroupBox>
             <!--  End new controls  -->

@@ -69,7 +69,7 @@ public abstract class ClientBase : IMessenger
         catch (Exception ex)
         {
             log?.Error(ex, "Error while awaiting message.");
-            throw new InvalidOperationException("Error while awaiting message.", ex);
+            return null!;
         }
     }
 

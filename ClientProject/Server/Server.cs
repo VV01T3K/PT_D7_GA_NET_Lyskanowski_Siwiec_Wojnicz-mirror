@@ -262,6 +262,7 @@ public class Server
                         newValue
                     );
                     await handler.SendAsync(Response.OK);
+                    await Task.Delay(5000);
                     await handler.SendAsync(new Message(Message.Command.SHOW_DIFF, obj));
                 }
                 else
