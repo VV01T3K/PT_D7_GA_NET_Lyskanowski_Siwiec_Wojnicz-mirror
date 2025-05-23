@@ -1,7 +1,6 @@
 using System.IO;
 using System.Net.Sockets;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Serialization;
 
 namespace ClientProject.Comunication;
 

@@ -9,12 +9,5 @@
     Width="800"
     Height="500"
     mc:Ignorable="d">
-    <TabControl>
-        <TabItem Header="Client">
-            <local:ClientPanel />
-        </TabItem>
-        <TabItem Header="Server">
-            <local:ServerPanel />
-        </TabItem>
-    </TabControl>
+    <local:ClientPanel />
 </Window>

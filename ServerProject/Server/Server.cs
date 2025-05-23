@@ -1,8 +1,9 @@
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
-using System.Text.Json;
-using ClientProject;
+using ClientProject.Comunication;
+using ClientProject.ExampleObjects;
 using Serilog;
 
 namespace ServerProject;
@@ -16,9 +17,11 @@ public class Server
     private CancellationTokenSource? Cts;
     private ILogger? log;
     private readonly List<TcpClient> ActiveClients = new();
+    private readonly ObservableCollection<string> ActiveClientsList;
 
-    public Server(int port, int maxConnections)
+    public Server(int port, int maxConnections, ObservableCollection<string> activeClients)
     {
+        ActiveClientsList = activeClients;
         Port = port;
         MaxConnections = maxConnections;
         ConnectionSemaphore = new SemaphoreSlim(maxConnections, maxConnections);
@@ -82,50 +85,54 @@ public class Server
         {
             try
             {
-                await ConnectionSemaphore.WaitAsync(Cts.Token);
-                var acceptTask = Listener!.AcceptTcpClientAsync();
-                var timeoutTask = Task.Delay(1000, Cts.Token);
-
-                var completedTask = await Task.WhenAny(acceptTask, timeoutTask);
-
-                if (Cts.Token.IsCancellationRequested)
+                if (ConnectionSemaphore.CurrentCount == 0)
                 {
-                    ConnectionSemaphore.Release();
-                    break;
-                }
-
-                if (completedTask == acceptTask)
-                {
-                    var client = await acceptTask;
-                    client.Client.SetSocketOption(
-                        SocketOptionLevel.Socket,
-                        SocketOptionName.DontLinger,
-                        true
-                    );
-
-                    string endpoint = client.Client.RemoteEndPoint?.ToString() ?? "unknown";
-                    log?.Information(
-                        "Client {Endpoint} connected. Active: {Active}/{Max}",
-                        endpoint,
-                        MaxConnections - ConnectionSemaphore.CurrentCount,
+                    var pendingClient = await Listener!.AcceptTcpClientAsync().WaitAsync(Cts.Token);
+                    string pendingEndpoint =
+                        pendingClient.Client.RemoteEndPoint?.ToString() ?? "unknown";
+                    log?.Warning(
+                        "Client {Endpoint} connection refused - maximum connections reached ({Max})",
+                        pendingEndpoint,
                         MaxConnections
                     );
 
-                    _ = ProcessClientAsync(client, endpoint);
+                    try
+                    {
+                        await new ClientHandler()
+                            .Connect(pendingClient)
+                            .SendAsync(Response.CONNECTION_REFUSED);
+                    }
+                    finally
+                    {
+                        pendingClient.Close();
+                    }
+                    continue;
                 }
-                else
-                {
-                    ConnectionSemaphore.Release();
-                }
+
+                await ConnectionSemaphore.WaitAsync(Cts.Token);
+
+                var client = await Listener!.AcceptTcpClientAsync().WaitAsync(Cts.Token);
+
+                string endpoint = client.Client.RemoteEndPoint?.ToString() ?? "unknown";
+                log?.Information(
+                    "Client {Endpoint} connected. Active: {Active}/{Max}",
+                    endpoint,
+                    MaxConnections - ConnectionSemaphore.CurrentCount,
+                    MaxConnections
+                );
+
+                _ = ProcessClientAsync(client, endpoint);
             }
             catch (OperationCanceledException)
             {
                 log?.Information("Accept operation was canceled.");
+                ConnectionSemaphore.Release();
                 break;
             }
             catch (ObjectDisposedException ex)
             {
                 log?.Information("Listener was closed: {Message}", ex.Message);
+                ConnectionSemaphore.Release();
                 break;
             }
             catch (Exception ex)
@@ -143,6 +150,7 @@ public class Server
             lock (ActiveClients)
             {
                 ActiveClients.Add(client);
+                ActiveClientsList.Add(endpoint);
             }
 
             using (client)
@@ -151,6 +159,8 @@ public class Server
                     .SetLogger(log)
                     .SetCancellationToken(Cts?.Token ?? CancellationToken.None)
                     .Connect(client);
+
+                handler.SendAsync(Response.CONNECTION_ACCEPTED).Wait();
 
                 await HandleClientMessagesAsync(handler, endpoint);
             }
@@ -164,6 +174,7 @@ public class Server
             lock (ActiveClients)
             {
                 ActiveClients.Remove(client);
+                ActiveClientsList.Remove(endpoint);
             }
 
             ConnectionSemaphore.Release();
@@ -189,11 +200,8 @@ public class Server
                     var message = await handler.AwaitMessageAsync();
                     if (message == null)
                         return;
-                    bool flowControl = await ProcessMessage(handler, message);
-                    if (!flowControl)
-                    {
+                    if (!await ProcessMessage(handler, message))
                         return;
-                    }
                 }
                 catch (OperationCanceledException)
                 {
@@ -223,46 +231,21 @@ public class Server
             case Message.Command.PING:
                 await handler.SendAsync(Response.PONG);
                 break;
-            case Message.Command.SHUTDOWN:
-                Stop();
-                return false;
             case Message.Command.INCREMENT:
-            case Message.Command.DECREMENT: // Handle the fact that System.Text.Json deserializes to JsonElement
-                IncDecPayload payload;
-                if (message.Payload is IncDecPayload directPayload)
-                {
-                    payload = directPayload;
-                }
-                else if (message.Payload is System.Text.Json.JsonElement jsonElement)
-                {
-                    // Convert JsonElement to IncDecPayload
-                    string? propertyName = jsonElement.GetProperty("propertyName").GetString();
-                    var objData = jsonElement
-                        .GetProperty("obj")
-                        .Deserialize<NumericObject>(NetworkStreamAdapter.JsonOptions);
+            case Message.Command.DECREMENT:
 
-                    if (propertyName != null && objData != null)
-                    {
-                        payload = new IncDecPayload(propertyName, objData);
-                    }
-                    else
-                    {
-                        log?.Error("Failed to deserialize payload properties");
-                        await handler.SendAsync(Response.ERROR);
-                        return true;
-                    }
-                }
-                else
+                if (
+                    message.Payload == null
+                    || message is not Message
+                    || message.Payload is not Tuple<NumericObject, string> payload
+                )
                 {
-                    log?.Error(
-                        "Unexpected payload type: {PayloadType}",
-                        message.Payload?.GetType()
-                    );
                     await handler.SendAsync(Response.ERROR);
                     return true;
                 }
-                var obj = payload.obj;
-                var propName = payload.propertyName;
+
+                var obj = payload.Item1;
+                var propName = payload.Item2;
 
                 var prop = typeof(NumericObject).GetProperty(propName);
                 if (prop != null && prop.CanRead && prop.CanWrite)
@@ -281,6 +264,7 @@ public class Server
                         newValue
                     );
                     await handler.SendAsync(Response.OK);
+                    await Task.Delay(5000);
                     await handler.SendAsync(new Message(Message.Command.SHOW_DIFF, obj));
                 }
                 else

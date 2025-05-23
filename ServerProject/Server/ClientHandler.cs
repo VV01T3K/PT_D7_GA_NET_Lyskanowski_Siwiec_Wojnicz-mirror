@@ -2,7 +2,7 @@ using System.Net.Sockets;
 using ClientProject.Comunication;
 using Serilog;
 
-namespace ClientProject;
+namespace ServerProject;
 
 public class ClientHandler : ClientBase
 {

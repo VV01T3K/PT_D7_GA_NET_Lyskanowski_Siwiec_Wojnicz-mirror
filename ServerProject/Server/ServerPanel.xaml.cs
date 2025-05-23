@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -14,7 +13,8 @@ public partial class ServerPanel : UserControl
 {
     private Server? server;
     private readonly ILogger log;
-    private ObservableCollection<string> activeClients = new ObservableCollection<string>();
+    private readonly ObservableCollection<string> activeClients =
+        new ObservableCollection<string>();
 
     public ServerPanel()
     {
@@ -48,7 +48,6 @@ public partial class ServerPanel : UserControl
 
     private async void StartServerButton_Click(object sender, RoutedEventArgs e)
     {
-        // Validate inputs
         if (!int.TryParse(PortTextBox.Text, out int port))
         {
             MessageBox.Show(
@@ -80,7 +79,7 @@ public partial class ServerPanel : UserControl
 
         try
         {
-            server = new Server(port, maxConnections);
+            server = new Server(port, maxConnections, activeClients);
             server.SetLogger(log);
 
             StatusIndicator.Fill = Brushes.Green;

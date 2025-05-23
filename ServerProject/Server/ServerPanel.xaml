@@ -131,7 +131,7 @@
                     <Run Text="Log messages will appear here." />
                     <LineBreak />
                 </Paragraph>
-            </FlowDocument>        
+            </FlowDocument>
         </RichTextBox>
     </Grid>
 </UserControl>
