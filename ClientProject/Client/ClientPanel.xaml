@@ -114,6 +114,46 @@
                     </Grid>
                 </StackPanel>
             </Border>
+
+            <!--  New controls for increment/decrement  -->
+            <GroupBox
+                Margin="0,15,0,0"
+                Padding="5"
+                Header="Modify Numeric Field">
+                <StackPanel>
+                    <StackPanel Margin="0,0,0,5" Orientation="Horizontal">
+                        <TextBlock
+                            Margin="0,0,5,0"
+                            VerticalAlignment="Center"
+                            Text="Command:" />
+                        <ComboBox
+                            x:Name="CommandComboBox"
+                            Width="100"
+                            SelectedIndex="{Binding SelectedCommandIndex, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                            <ComboBoxItem Content="Increment" />
+                            <ComboBoxItem Content="Decrement" />
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,0,5" Orientation="Horizontal">
+                        <TextBlock
+                            Margin="0,0,5,0"
+                            VerticalAlignment="Center"
+                            Text="Field:" />
+                        <ComboBox
+                            x:Name="FieldComboBox"
+                            Width="120"
+                            ItemsSource="{Binding NumObjectProperties}"
+                            SelectedItem="{Binding SelectedFieldName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <Button
+                        x:Name="SendCommandButton"
+                        Height="30"
+                        Click="SendCommandButton_Click"
+                        Content="Request Change Command" />
+                </StackPanel>
+            </GroupBox>
+            <!--  End new controls  -->
+
         </StackPanel>
 
         <RichTextBox

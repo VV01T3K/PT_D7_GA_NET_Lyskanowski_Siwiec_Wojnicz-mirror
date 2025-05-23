@@ -1,6 +1,7 @@
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
+using System.Text.Json;
 using ClientProject;
 using Serilog;
 
@@ -188,15 +189,10 @@ public class Server
                     var message = await handler.AwaitMessageAsync();
                     if (message == null)
                         return;
-
-                    switch (message.CommandType)
+                    bool flowControl = await ProcessMessage(handler, message);
+                    if (!flowControl)
                     {
-                        case Message.Command.PING:
-                            await handler.SendAsync(Response.PONG);
-                            break;
-                        case Message.Command.SHUTDOWN:
-                            Stop();
-                            return;
+                        return;
                     }
                 }
                 catch (OperationCanceledException)
@@ -218,6 +214,83 @@ public class Server
         {
             log?.Error(ex, "Error processing message from client {Endpoint}", endpoint);
         }
+    }
+
+    private async Task<bool> ProcessMessage(ClientHandler handler, Message message)
+    {
+        switch (message.CommandType)
+        {
+            case Message.Command.PING:
+                await handler.SendAsync(Response.PONG);
+                break;
+            case Message.Command.SHUTDOWN:
+                Stop();
+                return false;
+            case Message.Command.INCREMENT:
+            case Message.Command.DECREMENT: // Handle the fact that System.Text.Json deserializes to JsonElement
+                IncDecPayload payload;
+                if (message.Payload is IncDecPayload directPayload)
+                {
+                    payload = directPayload;
+                }
+                else if (message.Payload is System.Text.Json.JsonElement jsonElement)
+                {
+                    // Convert JsonElement to IncDecPayload
+                    string? propertyName = jsonElement.GetProperty("propertyName").GetString();
+                    var objData = jsonElement
+                        .GetProperty("obj")
+                        .Deserialize<NumericObject>(NetworkStreamAdapter.JsonOptions);
+
+                    if (propertyName != null && objData != null)
+                    {
+                        payload = new IncDecPayload(propertyName, objData);
+                    }
+                    else
+                    {
+                        log?.Error("Failed to deserialize payload properties");
+                        await handler.SendAsync(Response.ERROR);
+                        return true;
+                    }
+                }
+                else
+                {
+                    log?.Error(
+                        "Unexpected payload type: {PayloadType}",
+                        message.Payload?.GetType()
+                    );
+                    await handler.SendAsync(Response.ERROR);
+                    return true;
+                }
+                var obj = payload.obj;
+                var propName = payload.propertyName;
+
+                var prop = typeof(NumericObject).GetProperty(propName);
+                if (prop != null && prop.CanRead && prop.CanWrite)
+                {
+                    var currentValue = (int)prop.GetValue(obj)!;
+                    var newValue =
+                        message.CommandType == Message.Command.INCREMENT
+                            ? currentValue + 1
+                            : currentValue - 1;
+                    prop.SetValue(obj, newValue);
+                    log?.Information(
+                        "Client {Command} {Property} from {OldValue} to {NewValue}",
+                        message.CommandType,
+                        propName,
+                        currentValue,
+                        newValue
+                    );
+                    await handler.SendAsync(Response.OK);
+                    await handler.SendAsync(new Message(Message.Command.SHOW_DIFF, obj));
+                }
+                else
+                {
+                    await handler.SendAsync(Response.ERROR);
+                }
+                break;
+        }
+
+        return true;
     }
 
     public void Stop()

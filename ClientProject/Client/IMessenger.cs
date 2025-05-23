@@ -1,5 +1,7 @@
+using System.IO;
 using System.Net.Sockets;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Serilog;
 
 namespace ClientProject;
@@ -57,7 +59,7 @@ public abstract class ClientBase : IMessenger
         if (!IsConnected())
         {
             log?.Warning("Attempted to await message but client is not connected.");
-            throw new InvalidOperationException("Client is not connected.");
+            return null!;
         }
 
         try
@@ -76,9 +78,6 @@ public abstract class ClientBase : IMessenger
 
     public async Task SendAsync(Response response)
     {
-        // sleep for 5s
-        await Task.Delay(5000);
-
         if (!IsConnected())
         {
             log?.Error("Not connected to server.");
@@ -170,8 +169,6 @@ public enum Response
     OK,
     PONG,
     ERROR,
-    TIMEOUT,
-    SERVER_BUSY,
 }
 
 public class Message
@@ -182,19 +179,12 @@ public class Message
         PING,
         CLEAR_LOGS,
         INCREMENT,
+        DECREMENT,
+        SHOW_DIFF,
     }
 
     public Command CommandType { get; set; }
     public object? Payload { get; set; }
-    public Type? PayloadType
-    {
-        get
-        {
-            if (Payload == null)
-                return null;
-            return Payload.GetType();
-        }
-    }
 
     public Message(Command commandType, object? payload = null) =>
         (CommandType, Payload) = (commandType, payload);
@@ -205,13 +195,22 @@ public class Message
 public class NetworkStreamAdapter : NetworkStream
 {
     private CancellationToken Token;
+    public static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        IncludeFields = true,
+        WriteIndented = false,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+        PropertyNameCaseInsensitive = true,
+    };
 
     public NetworkStreamAdapter(TcpClient client, CancellationToken? token = null)
         : base(client.Client) => Token = token ?? CancellationToken.None;
 
     public async Task WriteObjectAsync<T>(T obj)
     {
-        byte[] jsonBytes = JsonSerializer.SerializeToUtf8Bytes(obj);
+        byte[] jsonBytes = JsonSerializer.SerializeToUtf8Bytes(obj, JsonOptions);
+        Console.WriteLine(obj?.ToString() ?? "null");
+        Console.WriteLine($"Serialized bytes length: {jsonBytes.Length}");
 
         byte[] lengthBytes = BitConverter.GetBytes(jsonBytes.Length);
         await base.WriteAsync(lengthBytes);
@@ -236,6 +235,6 @@ public class NetworkStreamAdapter : NetworkStream
         if (bytesRead < length)
             return default;
 
-        return JsonSerializer.Deserialize<T>(jsonBytes);
+        return JsonSerializer.Deserialize<T>(jsonBytes, JsonOptions);
     }
 }
