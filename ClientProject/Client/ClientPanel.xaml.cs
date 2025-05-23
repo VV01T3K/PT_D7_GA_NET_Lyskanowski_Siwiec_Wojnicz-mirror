@@ -6,6 +6,8 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using ClientProject.Comunication;
+using ClientProject.ExampleObjects;
 using Serilog;
 
 namespace ClientProject;
@@ -126,7 +128,7 @@ public partial class ClientPanel : UserControl, INotifyPropertyChanged
         UpdateUi();
     }
 
-    public async void DisconnectButton_Click(object sender, RoutedEventArgs e)
+    public void DisconnectButton_Click(object sender, RoutedEventArgs e)
     {
         var button = (Button)sender;
         button.IsEnabled = false;
@@ -134,7 +136,7 @@ public partial class ClientPanel : UserControl, INotifyPropertyChanged
 
         try
         {
-            await client.DisconnectAsync();
+            client.Disconnect();
         }
         finally
         {

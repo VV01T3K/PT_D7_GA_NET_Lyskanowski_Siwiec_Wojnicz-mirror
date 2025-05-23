@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace ClientProject;
+namespace ClientProject.ExampleObjects;
 
 public class NumericObject : INotifyPropertyChanged
 {
