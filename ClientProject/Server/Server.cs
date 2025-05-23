@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
@@ -16,9 +17,11 @@ public class Server
     private CancellationTokenSource? Cts;
     private ILogger? log;
     private readonly List<TcpClient> ActiveClients = new();
+    private readonly ObservableCollection<string> ActiveClientsList;
 
-    public Server(int port, int maxConnections)
+    public Server(int port, int maxConnections, ObservableCollection<string> activeClients)
     {
+        ActiveClientsList = activeClients;
         Port = port;
         MaxConnections = maxConnections;
         ConnectionSemaphore = new SemaphoreSlim(maxConnections, maxConnections);
@@ -143,6 +146,7 @@ public class Server
             lock (ActiveClients)
             {
                 ActiveClients.Add(client);
+                ActiveClientsList.Add(endpoint);
             }
 
             using (client)
@@ -164,6 +168,7 @@ public class Server
             lock (ActiveClients)
             {
                 ActiveClients.Remove(client);
+                ActiveClientsList.Remove(endpoint);
             }
 
             ConnectionSemaphore.Release();

@@ -14,7 +14,8 @@ public partial class ServerPanel : UserControl
 {
     private Server? server;
     private readonly ILogger log;
-    private ObservableCollection<string> activeClients = new ObservableCollection<string>();
+    private readonly ObservableCollection<string> activeClients =
+        new ObservableCollection<string>();
 
     public ServerPanel()
     {
@@ -80,7 +81,7 @@ public partial class ServerPanel : UserControl
 
         try
         {
-            server = new Server(port, maxConnections);
+            server = new Server(port, maxConnections, activeClients);
             server.SetLogger(log);
 
             StatusIndicator.Fill = Brushes.Green;
