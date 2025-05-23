@@ -5,6 +5,8 @@ public enum Response
     OK,
     PONG,
     ERROR,
+    CONNECTION_REFUSED,
+    CONNECTION_ACCEPTED,
 }
 
 public class Message

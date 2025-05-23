@@ -1,3 +1,4 @@
+using System.IO;
 using System.Net.Sockets;
 using ClientProject.Comunication;
 using Serilog;
@@ -48,6 +49,15 @@ public class Client : ClientBase
             client = new TcpClient();
             await client.ConnectAsync(serverIp, serverPort.Value);
             stream = new NetworkStreamAdapter(client);
+            if (await AwaitResponseAsync() is not Response.CONNECTION_ACCEPTED)
+            {
+                log?.Error("Connection refused by server.");
+                client.Close();
+                client = null;
+                stream = null!;
+                throw new IOException("Connection refused by server.");
+            }
+
             log?.Information(
                 "Connected to server at {@ServerIp}:{@ServerPort}",
                 serverIp,

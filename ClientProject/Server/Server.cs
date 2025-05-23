@@ -86,50 +86,54 @@ public class Server
         {
             try
             {
-                await ConnectionSemaphore.WaitAsync(Cts.Token);
-                var acceptTask = Listener!.AcceptTcpClientAsync();
-                var timeoutTask = Task.Delay(1000, Cts.Token);
-
-                var completedTask = await Task.WhenAny(acceptTask, timeoutTask);
-
-                if (Cts.Token.IsCancellationRequested)
+                if (ConnectionSemaphore.CurrentCount == 0)
                 {
-                    ConnectionSemaphore.Release();
-                    break;
-                }
-
-                if (completedTask == acceptTask)
-                {
-                    var client = await acceptTask;
-                    client.Client.SetSocketOption(
-                        SocketOptionLevel.Socket,
-                        SocketOptionName.DontLinger,
-                        true
-                    );
-
-                    string endpoint = client.Client.RemoteEndPoint?.ToString() ?? "unknown";
-                    log?.Information(
-                        "Client {Endpoint} connected. Active: {Active}/{Max}",
-                        endpoint,
-                        MaxConnections - ConnectionSemaphore.CurrentCount,
+                    var pendingClient = await Listener!.AcceptTcpClientAsync().WaitAsync(Cts.Token);
+                    string pendingEndpoint =
+                        pendingClient.Client.RemoteEndPoint?.ToString() ?? "unknown";
+                    log?.Warning(
+                        "Client {Endpoint} connection refused - maximum connections reached ({Max})",
+                        pendingEndpoint,
                         MaxConnections
                     );
 
-                    _ = ProcessClientAsync(client, endpoint);
+                    try
+                    {
+                        await new ClientHandler()
+                            .Connect(pendingClient)
+                            .SendAsync(Response.CONNECTION_REFUSED);
+                    }
+                    finally
+                    {
+                        pendingClient.Close();
+                    }
+                    continue;
                 }
-                else
-                {
-                    ConnectionSemaphore.Release();
-                }
+
+                await ConnectionSemaphore.WaitAsync(Cts.Token);
+
+                var client = await Listener!.AcceptTcpClientAsync().WaitAsync(Cts.Token);
+
+                string endpoint = client.Client.RemoteEndPoint?.ToString() ?? "unknown";
+                log?.Information(
+                    "Client {Endpoint} connected. Active: {Active}/{Max}",
+                    endpoint,
+                    MaxConnections - ConnectionSemaphore.CurrentCount,
+                    MaxConnections
+                );
+
+                _ = ProcessClientAsync(client, endpoint);
             }
             catch (OperationCanceledException)
             {
                 log?.Information("Accept operation was canceled.");
+                ConnectionSemaphore.Release();
                 break;
             }
             catch (ObjectDisposedException ex)
             {
                 log?.Information("Listener was closed: {Message}", ex.Message);
+                ConnectionSemaphore.Release();
                 break;
             }
             catch (Exception ex)
@@ -156,6 +160,8 @@ public class Server
                     .SetLogger(log)
                     .SetCancellationToken(Cts?.Token ?? CancellationToken.None)
                     .Connect(client);
+
+                handler.SendAsync(Response.CONNECTION_ACCEPTED).Wait();
 
                 await HandleClientMessagesAsync(handler, endpoint);
             }
