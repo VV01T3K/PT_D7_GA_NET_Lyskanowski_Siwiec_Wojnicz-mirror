@@ -117,6 +117,16 @@ public partial class ClientPanel : UserControl, INotifyPropertyChanged
 
         try
         {
+            string clientName = ClientNameTextBox.Text.Trim();
+
+            if (string.IsNullOrWhiteSpace(clientName))
+            {
+                log.Error("Client name cannot be empty!");
+                return;
+            }
+
+            client.SetClientName(clientName);
+
             await client.SetHost(ServerIpTextBox.Text).SetPort(PortTextBox.Text).ConnectAsync();
         }
         finally

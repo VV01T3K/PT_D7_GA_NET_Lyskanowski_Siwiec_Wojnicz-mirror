@@ -17,6 +17,7 @@ public class Message
         INCREMENT,
         DECREMENT,
         SHOW_DIFF,
+        NAME,
     }
 
     public Command CommandType { get; set; }

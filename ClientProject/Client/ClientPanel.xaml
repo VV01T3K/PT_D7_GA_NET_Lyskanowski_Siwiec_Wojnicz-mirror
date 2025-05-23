@@ -31,6 +31,7 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -53,14 +54,27 @@
                     <TextBlock
                         Grid.Row="1"
                         Grid.Column="0"
-                        Margin="0,0,5,0"
+                        Margin="0,0,5,5"
                         VerticalAlignment="Center"
                         Text="Port:" />
                     <TextBox
                         Name="PortTextBox"
                         Grid.Row="1"
                         Grid.Column="1"
+                        Margin="0,0,0,5"
                         Text="2137" />
+
+                    <TextBlock
+                        Grid.Row="2"
+                        Grid.Column="0"
+                        Margin="0,0,5,0"
+                        VerticalAlignment="Center"
+                        Text="Your Name:" />
+                    <TextBox
+                        Name="ClientNameTextBox"
+                        Grid.Row="2"
+                        Grid.Column="1"
+                        Text="Client" />
                 </Grid>
             </GroupBox>
 

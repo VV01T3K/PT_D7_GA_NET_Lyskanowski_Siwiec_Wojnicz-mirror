@@ -145,14 +145,9 @@ public class Server
 
     private async Task ProcessClientAsync(TcpClient client, string endpoint)
     {
+        string clientName = "Unknown";
         try
         {
-            lock (ActiveClients)
-            {
-                ActiveClients.Add(client);
-                ActiveClientsList.Add(endpoint);
-            }
-
             using (client)
             {
                 var handler = new ClientHandler()
@@ -160,7 +155,19 @@ public class Server
                     .SetCancellationToken(Cts?.Token ?? CancellationToken.None)
                     .Connect(client);
 
-                handler.SendAsync(Response.CONNECTION_ACCEPTED).Wait();
+                await handler.SendAsync(Response.CONNECTION_ACCEPTED);
+
+                var ClientName = await handler.AwaitMessageAsync();
+
+                clientName = ClientName?.Payload?.ToString() ?? "Unknown";
+
+                await handler.SendAsync(Response.OK);
+
+                lock (ActiveClients)
+                {
+                    ActiveClients.Add(client);
+                    ActiveClientsList.Add(clientName + " - " + endpoint);
+                }
 
                 await HandleClientMessagesAsync(handler, endpoint);
             }
@@ -174,7 +181,7 @@ public class Server
             lock (ActiveClients)
             {
                 ActiveClients.Remove(client);
-                ActiveClientsList.Remove(endpoint);
+                ActiveClientsList.Remove(clientName + " - " + endpoint);
             }
 
             ConnectionSemaphore.Release();

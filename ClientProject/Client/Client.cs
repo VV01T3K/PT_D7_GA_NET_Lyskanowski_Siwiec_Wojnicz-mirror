@@ -9,6 +9,7 @@ public class Client : ClientBase
 {
     private string? serverIp;
     private int? serverPort;
+    private string clientName = "DefaultClient";
 
     public Client SetLogger(ILogger? logger)
     {
@@ -25,6 +26,12 @@ public class Client : ClientBase
     public Client SetPort(string port)
     {
         serverPort = int.Parse(port);
+        return this;
+    }
+
+    public Client SetClientName(string name)
+    {
+        clientName = name;
         return this;
     }
 
@@ -52,16 +59,20 @@ public class Client : ClientBase
             if (await AwaitResponseAsync() is not Response.CONNECTION_ACCEPTED)
             {
                 log?.Error("Connection refused by server.");
-                client.Close();
-                client = null;
-                stream = null!;
                 throw new IOException("Connection refused by server.");
             }
 
+            if (await SendAsync(new Message(Message.Command.NAME, clientName)) is not Response.OK)
+            {
+                log?.Error("Failed to send name to server.");
+                throw new IOException("Failed to send name to server.");
+            }
+
             log?.Information(
-                "Connected to server at {@ServerIp}:{@ServerPort}",
+                "Connected to server at {@ServerIp}:{@ServerPort} as {@ClientName}",
                 serverIp,
-                serverPort
+                serverPort,
+                clientName
             );
         }
         catch (SocketException ex)
@@ -83,6 +94,7 @@ public class Client : ClientBase
                 serverIp,
                 serverPort
             );
+            client?.Close();
             client = null;
             stream = null!;
         }
