@@ -229,46 +229,21 @@ public class Server
             case Message.Command.PING:
                 await handler.SendAsync(Response.PONG);
                 break;
-            case Message.Command.SHUTDOWN:
-                Stop();
-                return false;
             case Message.Command.INCREMENT:
-            case Message.Command.DECREMENT: // Handle the fact that System.Text.Json deserializes to JsonElement
-                IncDecPayload payload;
-                if (message.Payload is IncDecPayload directPayload)
-                {
-                    payload = directPayload;
-                }
-                else if (message.Payload is System.Text.Json.JsonElement jsonElement)
-                {
-                    // Convert JsonElement to IncDecPayload
-                    string? propertyName = jsonElement.GetProperty("propertyName").GetString();
-                    var objData = jsonElement
-                        .GetProperty("obj")
-                        .Deserialize<NumericObject>(NetworkStreamAdapter.JsonOptions);
+            case Message.Command.DECREMENT:
 
-                    if (propertyName != null && objData != null)
-                    {
-                        payload = new IncDecPayload(propertyName, objData);
-                    }
-                    else
-                    {
-                        log?.Error("Failed to deserialize payload properties");
-                        await handler.SendAsync(Response.ERROR);
-                        return true;
-                    }
-                }
-                else
+                if (
+                    message.Payload == null
+                    || message is not Message
+                    || message.Payload is not Tuple<NumericObject, string> payload
+                )
                 {
-                    log?.Error(
-                        "Unexpected payload type: {PayloadType}",
-                        message.Payload?.GetType()
-                    );
                     await handler.SendAsync(Response.ERROR);
                     return true;
                 }
-                var obj = payload.obj;
-                var propName = payload.propertyName;
+
+                var obj = payload.Item1;
+                var propName = payload.Item2;
 
                 var prop = typeof(NumericObject).GetProperty(propName);
                 if (prop != null && prop.CanRead && prop.CanWrite)

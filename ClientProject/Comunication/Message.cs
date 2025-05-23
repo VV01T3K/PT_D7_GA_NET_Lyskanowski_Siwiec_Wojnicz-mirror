@@ -11,9 +11,7 @@ public class Message
 {
     public enum Command
     {
-        SHUTDOWN,
         PING,
-        CLEAR_LOGS,
         INCREMENT,
         DECREMENT,
         SHOW_DIFF,

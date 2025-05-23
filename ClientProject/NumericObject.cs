@@ -74,15 +74,3 @@ public class NumericObject : INotifyPropertyChanged
         return diffs.Count > 0 ? string.Join(", ", diffs) : "No changes";
     }
 }
-
-public class IncDecPayload
-{
-    public string propertyName;
-    public NumericObject obj;
-
-    public IncDecPayload(string propertyName, NumericObject obj)
-    {
-        this.propertyName = propertyName;
-        this.obj = obj;
-    }
-}

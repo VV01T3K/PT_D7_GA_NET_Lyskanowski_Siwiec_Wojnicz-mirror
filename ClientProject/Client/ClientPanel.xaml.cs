@@ -2,8 +2,6 @@
 using System.ComponentModel;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using System.Text.Json;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using ClientProject.Comunication;
@@ -61,7 +59,7 @@ public partial class ClientPanel : UserControl, INotifyPropertyChanged
 
     public ObservableCollection<string> NumObjectProperties { get; } = new();
 
-    private string _selectedFieldName;
+    private string _selectedFieldName = null!;
     public string SelectedFieldName
     {
         get => _selectedFieldName;
@@ -91,7 +89,6 @@ public partial class ClientPanel : UserControl, INotifyPropertyChanged
 
         client = new Client().SetLogger(log);
 
-        // Populate NumObjectProperties with property names of NumObject
         foreach (
             var prop in typeof(NumericObject).GetProperties(
                 BindingFlags.Public | BindingFlags.Instance
@@ -100,7 +97,7 @@ public partial class ClientPanel : UserControl, INotifyPropertyChanged
         {
             NumObjectProperties.Add(prop.Name);
         }
-        SelectedFieldName = NumObjectProperties.Count > 0 ? NumObjectProperties[0] : null;
+        SelectedFieldName = NumObjectProperties[0];
 
         DataContext = this;
     }
@@ -166,57 +163,38 @@ public partial class ClientPanel : UserControl, INotifyPropertyChanged
             SelectedFieldName,
             SelectedCommandIndex
         );
-        if (string.IsNullOrEmpty(SelectedFieldName))
-            return;
-
-        var prop = typeof(NumericObject).GetProperty(SelectedFieldName);
-        if (prop == null || !prop.CanRead || !prop.CanWrite)
-            return;
 
         var msg = new Message(
             SelectedCommandIndex == 0 ? Message.Command.INCREMENT : Message.Command.DECREMENT,
-            new IncDecPayload(SelectedFieldName, NumObject)
+            new Tuple<NumericObject, string>(NumObject, SelectedFieldName)
         );
-        await client.SendAsync(msg);
 
-        var response = await client.AwaitMessageAsync();
-        if (response == null)
+        var response = await client.SendAsync(msg);
+
+        if (response is not Response.OK)
+        {
+            log.Error("Error sending command: {Response}", response);
             return;
-        if (response.CommandType == Message.Command.SHOW_DIFF)
-        {
-            NumericObject? diff = null;
-
-            if (response.Payload is NumericObject directPayload)
-            {
-                diff = directPayload;
-            }
-            else if (response.Payload is JsonElement jsonElement)
-            {
-                // Convert JsonElement to NumericObject
-                diff = JsonSerializer.Deserialize<NumericObject>(
-                    JsonSerializer.Serialize(jsonElement),
-                    NetworkStreamAdapter.JsonOptions
-                );
-            }
-            else
-            {
-                log.Error("Unexpected payload type: {PayloadType}", response.Payload?.GetType());
-                return;
-            }
-
-            if (diff != null)
-            {
-                var strDiff = NumObject.GetDiff(diff);
-                log.Information("Diff: {Diff}", strDiff);
-                MessageBox.Show(strDiff, "Diff", MessageBoxButton.OK, MessageBoxImage.Information);
-                NumObject = diff;
-                log.Information("NumObject updated");
-            }
         }
-        else
+
+        var message = await client.AwaitMessageAsync();
+
+        if (
+            message is not Message
+            || message.CommandType is not Message.Command.SHOW_DIFF
+            || message.Payload is not NumericObject payload
+        )
         {
-            log.Error("Unexpected response type: {Response}", response?.GetType());
+            await client.SendAsync(Response.ERROR);
+            return;
         }
+
+        await client.SendAsync(Response.OK);
+
+        var strDiff = NumObject.GetDiff(payload);
+        NumObject = payload;
+
+        log.Information("Diff: {Diff}", strDiff);
     }
 
     public void UpdateUi()

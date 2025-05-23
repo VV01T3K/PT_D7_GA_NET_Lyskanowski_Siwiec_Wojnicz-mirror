@@ -1,18 +1,18 @@
+using System.IO;
 using System.Net.Sockets;
-using System.Text.Json;
-using System.Text.Json.Serialization;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
 
 namespace ClientProject.Comunication;
 
 public class NetworkStreamAdapter : NetworkStream
 {
     private CancellationToken Token;
-    public static readonly JsonSerializerOptions JsonOptions = new()
+    public static readonly JsonSerializerSettings JsonOptions = new()
     {
-        IncludeFields = true,
-        WriteIndented = false,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-        PropertyNameCaseInsensitive = true,
+        Formatting = Formatting.None,
+        NullValueHandling = NullValueHandling.Ignore,
+        TypeNameHandling = TypeNameHandling.Auto,
     };
 
     public NetworkStreamAdapter(TcpClient client, CancellationToken? token = null)
@@ -20,33 +20,63 @@ public class NetworkStreamAdapter : NetworkStream
 
     public async Task WriteObjectAsync<T>(T obj)
     {
-        byte[] jsonBytes = JsonSerializer.SerializeToUtf8Bytes(obj, JsonOptions);
-        Console.WriteLine(obj?.ToString() ?? "null");
-        Console.WriteLine($"Serialized bytes length: {jsonBytes.Length}");
+        try
+        {
+            string json = JsonConvert.SerializeObject(obj, JsonOptions);
+            byte[] jsonBytes = System.Text.Encoding.UTF8.GetBytes(json);
 
-        byte[] lengthBytes = BitConverter.GetBytes(jsonBytes.Length);
-        await base.WriteAsync(lengthBytes);
-
-        await base.WriteAsync(jsonBytes);
-        await base.FlushAsync();
+            byte[] lengthBytes = BitConverter.GetBytes(jsonBytes.Length);
+            await base.WriteAsync(lengthBytes, Token);
+            await base.WriteAsync(jsonBytes, Token);
+            await base.FlushAsync(Token);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            throw new InvalidOperationException("Failed to write object to network stream", ex);
+        }
     }
 
     public async Task<T?> ReadObjectAsync<T>()
     {
-        byte[] lengthBytes = new byte[4];
-        int bytesRead = await base.ReadAsync(lengthBytes, 0, 4, Token);
+        try
+        {
+            byte[] lengthBytes = new byte[4];
+            await ReadExactAsync(lengthBytes, 4);
 
-        if (bytesRead < 4)
-            return default;
+            int length = BitConverter.ToInt32(lengthBytes, 0);
 
-        int length = BitConverter.ToInt32(lengthBytes, 0);
+            const int maxSize = 5 * 1024 * 1024; // 5MB limit
+            if (length < 0 || length > maxSize)
+                throw new InvalidDataException($"Invalid message length: {length}");
 
-        byte[] jsonBytes = new byte[length];
-        bytesRead = await base.ReadAsync(jsonBytes, 0, length, Token);
+            byte[] jsonBytes = new byte[length];
+            await ReadExactAsync(jsonBytes, length);
 
-        if (bytesRead < length)
-            return default;
+            string json = System.Text.Encoding.UTF8.GetString(jsonBytes);
+            return JsonConvert.DeserializeObject<T>(json, JsonOptions);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            throw new InvalidOperationException("Failed to read object from network stream", ex);
+        }
+    }
 
-        return JsonSerializer.Deserialize<T>(jsonBytes, JsonOptions);
+    private async Task ReadExactAsync(byte[] buffer, int count)
+    {
+        int totalBytesRead = 0;
+        while (totalBytesRead < count)
+        {
+            int bytesRead = await base.ReadAsync(
+                buffer,
+                totalBytesRead,
+                count - totalBytesRead,
+                Token
+            );
+
+            if (bytesRead == 0)
+                throw new EndOfStreamException("Connection closed before all data was read");
+
+            totalBytesRead += bytesRead;
+        }
     }
 }
