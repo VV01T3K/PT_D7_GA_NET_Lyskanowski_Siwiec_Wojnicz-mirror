@@ -1,0 +1,49 @@
+<Window
+    x:Class="MainProject.UI.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:MainProject.UI"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:ui="clr-namespace:MainProject.UI"
+    Title="Object Explorer"
+    Width="800"
+    Height="450"
+    DataContext="{StaticResource MainViewModel}"
+    mc:Ignorable="d">
+
+    <DockPanel>
+        <ui:MenuBar DockPanel.Dock="Top" />
+        <TabControl>
+            <TabItem Header="Tree View">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="1*" />
+                    </Grid.ColumnDefinitions>
+
+                    <ui:LeftPanel Grid.Column="0" Margin="5" />
+
+                    <GridSplitter
+                        Grid.Column="1"
+                        Width="5"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Stretch" />
+
+                    <ui:RightPanel Grid.Column="2" Margin="5" />
+
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="DataGrid View">
+                <ui:PersonGrid />
+            </TabItem>
+
+            <TabItem Header="Multithreading">
+                <ui:MultithreadingPanel />
+            </TabItem>
+
+        </TabControl>
+    </DockPanel>
+</Window>

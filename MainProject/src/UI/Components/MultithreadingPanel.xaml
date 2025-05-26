@@ -1,0 +1,132 @@
+﻿<UserControl
+    x:Class="MainProject.UI.MultithreadingPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:MainProject.UI"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DesignHeight="500"
+    d:DesignWidth="800"
+    mc:Ignorable="d">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock
+            Grid.Row="0"
+            Margin="0,0,0,20"
+            HorizontalAlignment="Center"
+            FontSize="20"
+            FontWeight="Bold"
+            Text="Multithreading Implementation Comparison" />
+        <Grid Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <!--  Task Implementation  -->
+            <local:ProgressBarControl
+                Grid.Row="0"
+                Grid.Column="0"
+                Margin="0,5"
+                DataContext="{Binding ProgressBars[0]}"
+                Label="Task" />
+
+            <Button
+                Grid.Row="0"
+                Grid.Column="1"
+                Width="80"
+                Height="30"
+                Margin="10,0,0,0"
+                Command="{Binding StartCommand}"
+                CommandParameter="0"
+                Content="Start"
+                IsEnabled="{Binding CanStart}" />
+
+            <!--  Delegate Implementation  -->
+            <local:ProgressBarControl
+                Grid.Row="1"
+                Grid.Column="0"
+                Margin="0,5"
+                DataContext="{Binding ProgressBars[1]}"
+                Label="Delegates" />
+
+            <Button
+                Grid.Row="1"
+                Grid.Column="1"
+                Width="80"
+                Height="30"
+                Margin="10,0,0,0"
+                Command="{Binding StartCommand}"
+                CommandParameter="1"
+                Content="Start"
+                IsEnabled="{Binding CanStart}" />
+
+            <!--  Async/Await Implementation  -->
+            <local:ProgressBarControl
+                Grid.Row="2"
+                Grid.Column="0"
+                Margin="0,5"
+                DataContext="{Binding ProgressBars[2]}"
+                Label="Async" />
+
+            <Button
+                Grid.Row="2"
+                Grid.Column="1"
+                Width="80"
+                Height="30"
+                Margin="10,0,0,0"
+                Command="{Binding StartCommand}"
+                CommandParameter="2"
+                Content="Start"
+                IsEnabled="{Binding CanStart}" />
+
+            <!--  BackgroundWorker Implementation  -->
+            <local:ProgressBarControl
+                Grid.Row="3"
+                Grid.Column="0"
+                Margin="0,5"
+                DataContext="{Binding ProgressBars[3]}"
+                Label="BackgroundWorker" />
+
+            <Button
+                Grid.Row="3"
+                Grid.Column="1"
+                Width="80"
+                Height="30"
+                Margin="10,0,0,0"
+                Command="{Binding StartCommand}"
+                CommandParameter="3"
+                Content="Start"
+                IsEnabled="{Binding CanStart}" />
+        </Grid>
+
+        <Grid Grid.Row="2" Margin="0,20,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Button
+                Grid.Column="0"
+                Width="150"
+                Height="40"
+                Margin="10,5"
+                Command="{Binding StartCommand}"
+                CommandParameter="All"
+                Content="Start All Operations"
+                IsEnabled="{Binding CanStart}" />
+
+        </Grid>
+    </Grid>
+</UserControl>
