@@ -66,6 +66,12 @@ public abstract class ClientBase : IMessenger
                 log?.Information("Received message: {Message}", message);
             return message!;
         }
+        catch (OperationCanceledException ex)
+        {
+            log?.Error(ex, "Client/Server closed");
+            client?.Client.Close();
+            return null!;
+        }
         catch (Exception ex)
         {
             log?.Error(ex, "Error while awaiting message.");
@@ -90,6 +96,7 @@ public abstract class ClientBase : IMessenger
             log?.Error(ex, "Error while sending response.");
             return;
         }
+
         log?.Information("Sent response: {Response}", response);
     }
 
@@ -124,7 +131,7 @@ public abstract class ClientBase : IMessenger
 
         try
         {
-            Message message = new Message(command);
+            var message = new Message(command);
             await stream.WriteObjectAsync(message);
             log?.Information("Sent message: {Message}", message);
             return await AwaitResponseAsync();

@@ -10,6 +10,17 @@ public class Client : ClientBase
     private string? serverIp;
     private int? serverPort;
     private string clientName = "DefaultClient";
+    private Timer _connectionCheckTimer;
+
+    public delegate void OnConnectionClosed();
+
+    private OnConnectionClosed? _onConnectionClosed;
+
+    public Client SetConnectionClosedHandler(OnConnectionClosed handler)
+    {
+        _onConnectionClosed = handler;
+        return this;
+    }
 
     public Client SetLogger(ILogger? logger)
     {
@@ -50,55 +61,92 @@ public class Client : ClientBase
         }
 
         log?.Information("Connecting to server at {@ServerIp}:{@ServerPort}", serverIp, serverPort);
+        for (var tries = 1; tries <= 5; tries++)
+            try
+            {
+                client = new TcpClient();
+                await client.ConnectAsync(serverIp, serverPort.Value);
+                stream = new NetworkStreamAdapter(client);
+                if (await AwaitResponseAsync() is not Response.CONNECTION_ACCEPTED)
+                {
+                    log?.Error("Connection refused by server.");
+                    throw new IOException("Connection refused by server.");
+                }
 
+                if (await SendAsync(new Message(Message.Command.NAME, clientName)) is not Response.OK)
+                {
+                    log?.Error("Failed to send name to server.");
+                    throw new IOException("Failed to send name to server.");
+                }
+
+                StartConnectionChecker();
+
+                log?.Information(
+                    "Connected to server at {@ServerIp}:{@ServerPort} as {@ClientName}",
+                    serverIp,
+                    serverPort,
+                    clientName
+                );
+                break;
+            }
+            catch (SocketException ex)
+            {
+                log?.Error(
+                    ex,
+                    "Socket error while connecting to server at {@ServerIp}:{@ServerPort}, try number {@tries}",
+                    serverIp,
+                    serverPort,
+                    tries
+                );
+                client = null;
+                stream = null!;
+            }
+            catch (Exception ex)
+            {
+                log?.Error(
+                    ex,
+                    "An error occurred while connecting to server at {@ServerIp}:{@ServerPort}",
+                    serverIp,
+                    serverPort
+                );
+                client?.Close();
+                client = null;
+                stream = null!;
+            }
+
+        if (client?.Connected != true) log?.Information("Failed to connect to the server :(");
+
+        return this;
+    }
+
+    private void ConnectionCheck(object? ctx)
+    {
+        if (client == null || !client.Connected) return;
         try
         {
-            client = new TcpClient();
-            await client.ConnectAsync(serverIp, serverPort.Value);
-            stream = new NetworkStreamAdapter(client);
-            if (await AwaitResponseAsync() is not Response.CONNECTION_ACCEPTED)
+            var socket = client.Client;
+            var isDisconnected = socket.Poll(100, SelectMode.SelectRead) && socket.Available == 0;
+            if (isDisconnected)
             {
-                log?.Error("Connection refused by server.");
-                throw new IOException("Connection refused by server.");
+                _connectionCheckTimer.Dispose();
+                client.Close();
+                log?.Information("Connection to the server has been closed!");
+                if (_onConnectionClosed != null) _onConnectionClosed();
+                _connectionCheckTimer.Dispose();
             }
-
-            if (await SendAsync(new Message(Message.Command.NAME, clientName)) is not Response.OK)
-            {
-                log?.Error("Failed to send name to server.");
-                throw new IOException("Failed to send name to server.");
-            }
-
-            log?.Information(
-                "Connected to server at {@ServerIp}:{@ServerPort} as {@ClientName}",
-                serverIp,
-                serverPort,
-                clientName
-            );
         }
-        catch (SocketException ex)
+        catch (ObjectDisposedException)
         {
-            log?.Error(
-                ex,
-                "Socket error while connecting to server at {@ServerIp}:{@ServerPort}",
-                serverIp,
-                serverPort
-            );
-            client = null;
-            stream = null!;
+            _connectionCheckTimer.Dispose();
         }
         catch (Exception ex)
         {
-            log?.Error(
-                ex,
-                "An error occurred while connecting to server at {@ServerIp}:{@ServerPort}",
-                serverIp,
-                serverPort
-            );
-            client?.Close();
-            client = null;
-            stream = null!;
+            log?.Error(ex, "Error in connection check");
         }
+    }
 
-        return this;
+    private void StartConnectionChecker()
+    {
+        _connectionCheckTimer = new Timer(ConnectionCheck, null, TimeSpan.Zero, TimeSpan.FromSeconds(2));
     }
 }

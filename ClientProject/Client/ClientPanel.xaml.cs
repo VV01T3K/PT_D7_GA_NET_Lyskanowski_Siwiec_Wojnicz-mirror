@@ -20,7 +20,8 @@ public partial class ClientPanel : UserControl, INotifyPropertyChanged
     private bool isPingInProgress = false;
     private bool isRequestInProgress = false;
 
-    private NumericObject _numericObject = new NumericObject(1, 2, 3);
+    private NumericObject _numericObject = new(1, 2, 3);
+
     public NumericObject NumObject
     {
         get => _numericObject;
@@ -32,6 +33,7 @@ public partial class ClientPanel : UserControl, INotifyPropertyChanged
     }
 
     private int _selectedCommandIndex = 0;
+
     public int SelectedCommandIndex
     {
         get => _selectedCommandIndex;
@@ -46,6 +48,7 @@ public partial class ClientPanel : UserControl, INotifyPropertyChanged
     }
 
     private string _fieldName = "";
+
     public string FieldName
     {
         get => _fieldName;
@@ -62,6 +65,7 @@ public partial class ClientPanel : UserControl, INotifyPropertyChanged
     public ObservableCollection<string> NumObjectProperties { get; } = new();
 
     private string _selectedFieldName = null!;
+
     public string SelectedFieldName
     {
         get => _selectedFieldName;
@@ -89,16 +93,14 @@ public partial class ClientPanel : UserControl, INotifyPropertyChanged
             )
             .CreateLogger();
 
-        client = new Client().SetLogger(log);
+        client = new Client().SetLogger(log).SetConnectionClosedHandler(() => Dispatcher.Invoke(UpdateUi));
 
         foreach (
             var prop in typeof(NumericObject).GetProperties(
                 BindingFlags.Public | BindingFlags.Instance
             )
         )
-        {
             NumObjectProperties.Add(prop.Name);
-        }
         SelectedFieldName = NumObjectProperties[0];
 
         DataContext = this;
@@ -117,7 +119,7 @@ public partial class ClientPanel : UserControl, INotifyPropertyChanged
 
         try
         {
-            string clientName = ClientNameTextBox.Text.Trim();
+            var clientName = ClientNameTextBox.Text.Trim();
 
             if (string.IsNullOrWhiteSpace(clientName))
             {
@@ -227,7 +229,7 @@ public partial class ClientPanel : UserControl, INotifyPropertyChanged
 
     public void UpdateUi()
     {
-        bool isConnected = client.IsConnected();
+        var isConnected = client.IsConnected();
         DisconnectButton.IsEnabled = isConnected;
         PingButton.IsEnabled = isConnected && !isRequestInProgress;
         RequestCommandButton.IsEnabled = isConnected && !isPingInProgress && !isRequestInProgress;
